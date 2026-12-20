@@ -2071,49 +2071,61 @@ function createFilteredReceiptPDF(){
 async function downloadReceiptPDF(label){
  if(typeof window.html2pdf!=='function'){notify('Chưa tải được bộ tạo PDF. Hãy kiểm tra kết nối mạng rồi thử lại.');return}
  const source=$('pdfExportRoot'),clone=source.cloneNode(true);clone.id='pdfExportRoot';
- clone.style.cssText='display:block!important;position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;visibility:visible!important';
- const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:794px;background:#fff;z-index:-1;visibility:visible';
+ clone.style.cssText='display:block!important;position:relative!important;inset:auto!important;width:302px!important;max-width:302px!important;min-width:302px!important;margin:0!important;padding:0!important;background:#fff!important;visibility:visible!important;box-sizing:border-box!important';
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:302px;background:#fff;z-index:-1;visibility:visible;overflow:visible';
  const style=document.createElement('style');style.textContent=`html,body{background:#fff!important;margin:0!important;padding:0!important}
-#pdfExportRoot{display:block!important;position:relative!important;width:100%!important;background:#fff!important}
-.receipt-report{width:100%;max-width:100%;padding:30px 32px;font-family:Arial,sans-serif;color:#302943;background:#fff;font-size:11px;position:relative}
-.receipt-report:before{content:"";display:block;height:7px;margin:-30px -32px 24px;background:linear-gradient(90deg,#8b70d2 0%,#c6b4ef 52%,#efc9dc 100%)}
-.receipt-report header{display:flex;align-items:center;gap:15px;border-bottom:1px solid #e8e1f0;padding-bottom:17px}
-.receipt-mark{font-size:29px;background:linear-gradient(145deg,#f3edff,#fceef4);border:1px solid #e9def8;border-radius:17px;padding:12px;box-shadow:0 5px 14px #8064c81a}
-.receipt-report h1{font-size:23px;letter-spacing:.7px;color:#57418b;margin:0;font-weight:800}
-.receipt-report header p{font-size:8px;letter-spacing:1.1px;color:#91879f;margin:6px 0 0}
-.receipt-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:17px 0}
-.receipt-meta div{border:1px solid #e9e2f1;border-radius:11px;padding:10px 11px;background:#fcfbfe}
-.receipt-meta small,.receipt-job small,.receipt-stats small{display:block;font-size:7px;letter-spacing:.65px;color:#93899f;margin-bottom:6px;font-weight:700}
-.receipt-meta b{font-size:10px;color:#403650}
-.receipt-job{padding:14px 16px;background:linear-gradient(110deg,#f3efff,#fbf1f6);border:1px solid #eee5f7;border-radius:13px;margin-bottom:16px}
-.receipt-job h2{font-size:19px;color:#5c478f;margin:5px 0 0;font-weight:800}
-.receipt-report h3{font-size:10px;letter-spacing:.7px;color:#65518f;margin:17px 0 8px;font-weight:800}
-.receipt-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.receipt-stats div{border:1px solid #ebe5f2;border-radius:11px;padding:10px 8px;background:#fff;text-align:center}
-.receipt-stats b{font-size:19px;display:block;color:#7059aa;margin-bottom:5px}
-.receipt-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:8px;margin-bottom:12px}
-.receipt-table th,.receipt-table td{border-right:1px solid #e8e2ed;border-bottom:1px solid #e8e2ed;padding:8px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:normal;line-height:1.45}
-.receipt-table th:first-child,.receipt-table td:first-child{border-left:1px solid #e8e2ed}
-.receipt-table thead th{border-top:1px solid #e8e2ed;background:#f2edfa;color:#574878;font-weight:800}
-.receipt-table thead th:first-child{border-top-left-radius:7px}
-.receipt-table thead th:last-child{border-top-right-radius:7px}
-.receipt-table tbody tr:nth-child(even) td{background:#fcfbfe}
-.receipt-table .receipt-money{text-align:right;font-weight:800;color:#4e3c78;white-space:nowrap}
-.receipt-table:has(th:nth-child(5)) th:nth-child(1),.receipt-table:has(th:nth-child(5)) td:nth-child(1){width:14%}
-.receipt-table:has(th:nth-child(5)) th:nth-child(2),.receipt-table:has(th:nth-child(5)) td:nth-child(2){width:21%}
-.receipt-table:has(th:nth-child(5)) th:nth-child(3),.receipt-table:has(th:nth-child(5)) td:nth-child(3){width:17%}
-.receipt-table:has(th:nth-child(5)) th:nth-child(4),.receipt-table:has(th:nth-child(5)) td:nth-child(4){width:32%}
-.receipt-table:has(th:nth-child(5)) th:nth-child(5),.receipt-table:has(th:nth-child(5)) td:nth-child(5){width:16%}
-.receipt-totals{margin:17px 0 0 auto;width:62%;border-top:1px solid #e7e0ed;padding-top:10px}
-.receipt-totals div{display:flex;justify-content:space-between;gap:12px;padding:6px 2px}
-.receipt-totals span{color:#777084}.receipt-totals b{white-space:nowrap;color:#403650}
-.receipt-totals .receipt-grand{margin-top:8px;padding:13px 14px;background:linear-gradient(110deg,#f1ebff,#f9edf4);border:1px solid #e8ddf4;border-radius:11px;color:#57418b;font-weight:800}
-.receipt-grand span{font-size:10px;letter-spacing:.45px;color:#5d4a85;font-weight:800}
-.receipt-grand b{font-size:20px;color:#27845f}
-.receipt-report footer{font-size:8px;color:#948b9e;margin-top:20px;text-align:center;border-top:1px solid #eee8f2;padding-top:11px}
+*{box-sizing:border-box}
+#pdfExportRoot{display:block!important;position:relative!important;width:302px!important;max-width:302px!important;min-width:302px!important;background:#fff!important}
+.receipt-report{width:302px!important;max-width:302px!important;padding:15px 15px 18px!important;font-family:Arial,sans-serif;color:#262626;background:#fff;font-size:10px;position:relative;box-sizing:border-box}
+.receipt-report:before{content:"";display:block;height:4px;margin:-15px -15px 13px;background:#252525}
+.receipt-report header{display:block;text-align:center;border-bottom:1px dashed #777;padding:0 0 12px;margin:0 0 11px}
+.receipt-mark{display:block;width:38px;height:38px;margin:0 auto 7px;padding:7px;border:1px solid #ddd;border-radius:50%;font-size:20px;text-align:center;background:#fff;box-shadow:none}
+.receipt-report h1{font-size:17px;letter-spacing:1.2px;color:#171717;margin:0;font-weight:900;text-align:center}
+.receipt-report header p{font-size:8px;letter-spacing:1.1px;color:#555;margin:4px 0 0;text-align:center}
+.receipt-meta{display:block;margin:9px 0 10px;padding:0 0 9px;border-bottom:1px dashed #999}
+.receipt-meta div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border:0;border-radius:0;background:transparent}
+.receipt-meta small,.receipt-job small,.receipt-stats small{display:inline-block;font-size:8px;letter-spacing:0;color:#555;margin:0;font-weight:400}
+.receipt-meta b{font-size:9px;color:#111;text-align:right;overflow-wrap:anywhere}
+.receipt-job{padding:9px 0;background:#fff;border:0;border-bottom:1px dashed #999;border-radius:0;margin:0 0 10px;text-align:center}
+.receipt-job h2{font-size:13px;color:#111;margin:4px 0 0;font-weight:800;overflow-wrap:anywhere}
+.receipt-report h3{font-size:10px;letter-spacing:.55px;color:#111;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid #333;font-weight:900}
+.receipt-stats{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px dashed #999}
+.receipt-stats div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:4px 0;border:0;border-radius:0;background:#fff;text-align:left}
+.receipt-stats b{font-size:11px;display:inline-block;color:#111;margin:0;white-space:nowrap}
+.receipt-table{display:block;width:100%;border-collapse:collapse;border-spacing:0;table-layout:auto;font-size:9px;margin:0 0 10px}
+.receipt-table thead{display:none}
+.receipt-table tbody{display:block;width:100%}
+.receipt-table tr{display:block;width:100%;padding:6px 0;border-bottom:1px dashed #aaa;break-inside:avoid;page-break-inside:avoid}
+.receipt-table td{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;width:100%;padding:2px 0;border:0!important;background:#fff!important;text-align:right;vertical-align:top;overflow-wrap:anywhere;word-break:normal;line-height:1.35}
+.receipt-table td:before{flex:0 0 42%;content:"";text-align:left;color:#555;font-size:8px;font-weight:400}
+.receipt-table:first-of-type tbody tr td:nth-child(1):before{content:"Loại ca"}
+.receipt-table:first-of-type tbody tr td:nth-child(2):before{content:"Vị trí"}
+.receipt-table:first-of-type tbody tr td:nth-child(3):before{content:"Nội dung"}
+.receipt-table:first-of-type tbody tr td:nth-child(4):before{content:"Khung giờ"}
+.receipt-table:first-of-type tbody tr td:nth-child(5):before{content:"Người liên quan"}
+.receipt-table:first-of-type tbody tr td:nth-child(6):before{content:"Ghi chú"}
+.receipt-table:nth-of-type(2) tbody tr td:nth-child(1):before{content:"Ngày"}
+.receipt-table:nth-of-type(2) tbody tr td:nth-child(2):before{content:"Giờ làm"}
+.receipt-table:nth-of-type(2) tbody tr td:nth-child(3):before{content:"Thưởng thêm"}
+.receipt-table:nth-of-type(2) tbody tr td:nth-child(4):before{content:"Ghi chú"}
+.receipt-table:nth-of-type(2) tbody tr td:nth-child(5):before{content:"Tổng tiền"}
+.receipt-table td[colspan]{display:block;text-align:center;padding:8px 0}
+.receipt-table td[colspan]:before{content:none!important}
+.receipt-table .receipt-money{text-align:right;font-weight:800;color:#111;white-space:normal}
+.receipt-totals{margin:10px 0 0;width:100%;border-top:1px dashed #777;padding-top:7px}
+.receipt-totals div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.receipt-totals span{color:#444;font-size:9px}.receipt-totals b{white-space:nowrap;color:#111;font-size:9px}
+.receipt-totals .receipt-grand{margin-top:7px;padding:9px 0;background:#fff;border:0;border-top:2px solid #222;border-bottom:2px double #222;border-radius:0;color:#111;font-weight:900}
+.receipt-grand span{font-size:10px;letter-spacing:.3px;color:#111;font-weight:900}
+.receipt-grand b{font-size:17px;color:#111}
+.receipt-report footer{font-size:8px;color:#555;margin-top:12px;text-align:center;border-top:1px dashed #999;padding-top:9px;line-height:1.5}
 @media print{.receipt-report{break-inside:auto}.receipt-report h3,.receipt-stats,.receipt-totals{break-inside:avoid}.receipt-table tr{break-inside:avoid;page-break-inside:avoid}}`;
  host.appendChild(style);host.appendChild(clone);document.body.appendChild(host);
- try{await window.html2pdf().set({margin:8,filename:(label||'Bien-lai')+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',windowWidth:794,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(clone).save();notify('Đã tạo và tải biên lai PDF về máy.')}
+ try{
+  const receiptHeightMm=Math.max(120,Math.ceil((clone.scrollHeight+28)*25.4/96));
+  await window.html2pdf().set({margin:2,filename:(label||'Bien-lai')+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',windowWidth:302,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[80,receiptHeightMm],orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(clone).save();
+  notify('Đã tạo và tải biên lai cuộn giấy nhiệt về máy.');
+ }
  catch(error){console.error('Receipt PDF export failed:',error);notify('Chưa tạo được biên lai PDF. Bà hãy thử lại khi kết nối mạng ổn định nhé.')}
  finally{host.remove()}
 }
