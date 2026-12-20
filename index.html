@@ -2095,64 +2095,61 @@ function showReceiptPreview(fileLabel){
 
 async function downloadReceiptPDF(label){
  if(typeof window.html2pdf!=='function'){notify('Chưa tải được bộ tạo PDF. Hãy kiểm tra kết nối mạng rồi thử lại.');return}
- const source=$('pdfExportRoot'),clone=source.cloneNode(true);clone.id='pdfExportRoot';
+ const preview=$('receiptPreviewOverlay');
+ const source=preview?.querySelector('.receipt-report')||$('pdfExportRoot')?.querySelector('.receipt-report');
+ if(!source){notify('Không tìm thấy nội dung biên lai. Hãy mở lại bản xem trước.');return}
+ const clone=source.cloneNode(true);
+ clone.removeAttribute('id');
  const PAPER_PX=302;
- clone.style.cssText='display:block!important;position:relative!important;inset:auto!important;width:'+PAPER_PX+'px!important;max-width:'+PAPER_PX+'px!important;min-width:'+PAPER_PX+'px!important;margin:0!important;padding:0!important;background:#fff!important;visibility:visible!important;box-sizing:border-box!important;overflow:visible!important';
  const host=document.createElement('div');
- host.style.cssText='position:fixed;left:0;top:0;width:'+PAPER_PX+'px;height:auto;background:#fff;z-index:2147483000;visibility:visible;pointer-events:none;overflow:visible;contain:layout style';
+ host.style.cssText='position:fixed;left:0;top:0;width:'+PAPER_PX+'px;height:auto;background:#fff;z-index:2147483000;visibility:visible;pointer-events:none;overflow:visible';
  const style=document.createElement('style');
- style.textContent=`html,body{background:#fff!important;margin:0!important;padding:0!important}
-*{box-sizing:border-box!important}
-#pdfExportRoot{display:block!important;position:relative!important;width:302px!important;max-width:302px!important;min-width:302px!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
-.receipt-report{display:block!important;width:302px!important;min-width:302px!important;max-width:302px!important;margin:0!important;padding:11px 12px 13px!important;font-family:Arial,sans-serif!important;color:#222!important;background:#fff!important;font-size:9px!important;line-height:1.3!important;position:relative!important;overflow:visible!important}
-.receipt-report:before{content:"";display:block;height:3px;margin:-11px -12px 9px;background:#222}
-.receipt-report header{display:block!important;text-align:center!important;border-bottom:1px dashed #777;padding:0 0 8px!important;margin:0 0 7px!important}
-.receipt-mark{display:block;width:28px;height:28px;margin:0 auto 4px;padding:3px;border:1px solid #ddd;border-radius:50%;font-size:17px;text-align:center}
-.receipt-report h1{font-size:14px!important;letter-spacing:.55px!important;color:#111!important;margin:0!important;font-weight:900!important;white-space:normal!important}
-.receipt-report header p{font-size:6.5px!important;letter-spacing:.2px!important;color:#555!important;margin:3px 0 0!important;line-height:1.25!important}
-.receipt-meta{margin:6px 0 7px!important;padding:0 0 6px!important;border-bottom:1px dashed #999}
-.receipt-meta div{display:flex!important;justify-content:space-between!important;gap:6px!important;padding:1.5px 0!important;min-width:0!important}
-.receipt-meta small,.receipt-job small{font-size:7px!important;color:#555!important;margin:0!important}
-.receipt-meta b{font-size:8px!important;color:#111!important;text-align:right!important;overflow-wrap:anywhere!important;min-width:0!important}
-.receipt-job{padding:5px 0!important;border-bottom:1px dashed #999;margin:0 0 6px!important;text-align:center!important}
-.receipt-job h2{font-size:10px!important;color:#111!important;margin:2px 0 0!important;font-weight:800!important;overflow-wrap:anywhere!important}
-.receipt-report h3{font-size:8px!important;letter-spacing:.2px!important;color:#111!important;margin:8px 0 4px!important;padding-bottom:3px!important;border-bottom:1px solid #333;font-weight:900!important;line-height:1.25!important}
-.receipt-stats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 8px!important;margin:0 0 6px!important;padding-bottom:5px!important;border-bottom:1px dashed #999}
-.receipt-stats div{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:4px!important;padding:2px 0!important;min-width:0!important}
-.receipt-stats b{font-size:9px!important;color:#111!important;white-space:nowrap!important}
-.receipt-stats small{font-size:6.5px!important;color:#555!important;text-align:right!important}
-.receipt-list{display:block!important;width:100%!important;margin:0 0 5px!important}
-.receipt-item{display:block!important;width:100%!important;padding:4px 0!important;border-bottom:1px dashed #aaa;break-inside:avoid;page-break-inside:avoid;overflow-wrap:anywhere!important}
-.receipt-item-top{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:5px!important;font-size:8px!important;line-height:1.25!important;min-width:0!important}
-.receipt-item-top b{font-weight:800!important;color:#111!important;min-width:0!important;overflow-wrap:anywhere!important}
-.receipt-item-top strong{font-size:8px!important;color:#111!important;text-align:right!important;white-space:nowrap!important;flex-shrink:0!important}
-.receipt-item-sub{font-size:7px!important;color:#333!important;margin-top:2px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
-.receipt-item-note{font-size:7px!important;color:#555!important;margin-top:1px!important;line-height:1.25!important;overflow-wrap:anywhere!important;word-break:break-word!important}
-.receipt-pay-item{padding:5px 0!important}
-.receipt-empty{font-size:7px!important;color:#555!important;text-align:center!important;padding:6px 0!important;border-bottom:1px dashed #aaa}
-.receipt-totals{margin:7px 0 0!important;width:100%!important;border-top:1px dashed #777;padding-top:5px!important}
-.receipt-totals div{display:flex!important;justify-content:space-between!important;gap:6px!important;padding:2px 0!important;min-width:0!important}
-.receipt-totals span{color:#444!important;font-size:7px!important;min-width:0!important;overflow-wrap:anywhere!important}.receipt-totals b{white-space:nowrap!important;color:#111!important;font-size:8px!important;flex-shrink:0!important}
-.receipt-totals .receipt-grand{margin-top:5px!important;padding:6px 0!important;background:#fff!important;border:0!important;border-top:2px solid #222!important;border-bottom:3px double #222!important;border-radius:0!important;font-weight:900!important}
-.receipt-grand span{font-size:8px!important;color:#111!important;font-weight:900!important}
-.receipt-grand b{font-size:13px!important;color:#111!important}
-.receipt-report footer{font-size:6px!important;color:#555!important;margin-top:7px!important;text-align:center!important;border-top:1px dashed #999;padding-top:6px!important;line-height:1.3!important}
+ style.textContent=`*{box-sizing:border-box!important}
+.receipt-print{display:block!important;width:302px!important;max-width:302px!important;min-width:302px!important;margin:0!important;padding:11px 12px 13px!important;font-family:Arial,sans-serif!important;color:#222!important;background:#fff!important;font-size:9px!important;line-height:1.3!important;position:relative!important;overflow:visible!important}
+.receipt-print:before{content:"";display:block;height:3px;margin:-11px -12px 9px;background:#222}
+.receipt-print header{display:block!important;text-align:center!important;border-bottom:1px dashed #777;padding:0 0 8px!important;margin:0 0 7px!important}
+.receipt-print h1{font-size:14px!important;letter-spacing:.4px!important;color:#111!important;margin:0!important;font-weight:900!important;white-space:normal!important}
+.receipt-print header p{font-size:6.5px!important;color:#555!important;margin:3px 0 0!important}
+.receipt-print .receipt-meta{margin:6px 0 7px!important;padding:0 0 6px!important;border-bottom:1px dashed #999}
+.receipt-print .receipt-meta div,.receipt-print .receipt-totals div{display:flex!important;justify-content:space-between!important;gap:6px!important;padding:2px 0!important;min-width:0!important}
+.receipt-print .receipt-meta small,.receipt-print .receipt-job small{font-size:7px!important;color:#555!important}
+.receipt-print .receipt-meta b{font-size:8px!important;color:#111!important;text-align:right!important;overflow-wrap:anywhere!important}
+.receipt-print .receipt-job{text-align:center!important;padding:5px 0!important;border-bottom:1px dashed #999!important;margin-bottom:6px!important}
+.receipt-print .receipt-job h2{font-size:10px!important;color:#111!important;margin:2px 0 0!important;overflow-wrap:anywhere!important}
+.receipt-print h3{font-size:8px!important;color:#111!important;margin:8px 0 4px!important;padding-bottom:3px!important;border-bottom:1px solid #333!important;font-weight:900!important;line-height:1.25!important}
+.receipt-print .receipt-stats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 8px!important;margin:0 0 6px!important;padding-bottom:5px!important;border-bottom:1px dashed #999!important}
+.receipt-print .receipt-stats div{display:flex!important;justify-content:space-between!important;gap:4px!important;padding:2px 0!important;min-width:0!important}
+.receipt-print .receipt-stats b{font-size:9px!important;white-space:nowrap!important}
+.receipt-print .receipt-stats small{font-size:6.5px!important;color:#555!important;text-align:right!important}
+.receipt-print .receipt-list{display:block!important;width:100%!important;margin:0 0 5px!important}
+.receipt-print .receipt-item{display:block!important;width:100%!important;padding:5px 0!important;border-bottom:1px dashed #aaa!important;break-inside:avoid!important;page-break-inside:avoid!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+.receipt-print .receipt-item-top{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:5px!important;font-size:8px!important;line-height:1.25!important;min-width:0!important}
+.receipt-print .receipt-item-top b{font-weight:800!important;min-width:0!important;overflow-wrap:anywhere!important}
+.receipt-print .receipt-item-top strong{font-size:8px!important;white-space:nowrap!important;flex-shrink:0!important}
+.receipt-print .receipt-item-sub,.receipt-print .receipt-item-note{font-size:7px!important;color:#444!important;margin-top:2px!important;line-height:1.3!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+.receipt-print .receipt-totals{margin:7px 0 0!important;width:100%!important;border-top:1px dashed #777!important;padding-top:5px!important}
+.receipt-print .receipt-totals span{font-size:7px!important;color:#444!important;overflow-wrap:anywhere!important}
+.receipt-print .receipt-totals b{font-size:8px!important;color:#111!important;white-space:nowrap!important}
+.receipt-print .receipt-grand{margin-top:5px!important;padding:6px 0!important;border-top:2px solid #222!important;border-bottom:3px double #222!important;font-weight:900!important}
+.receipt-print .receipt-grand span{font-size:8px!important;color:#111!important}
+.receipt-print .receipt-grand b{font-size:13px!important}
+.receipt-print footer{font-size:6px!important;color:#555!important;margin-top:7px!important;text-align:center!important;border-top:1px dashed #999!important;padding-top:6px!important;line-height:1.3!important}
 `;
+ clone.classList.add('receipt-print');
  host.appendChild(style);host.appendChild(clone);document.body.appendChild(host);
+ const safeLabel=String(label||'Bien-lai').replace(/[^0-9a-zA-ZÀ-ỹ_-]+/g,'-');
  try{
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const contentHeight=Math.ceil(Math.max(clone.scrollHeight,clone.getBoundingClientRect().height));
-  const receiptHeightMm=Math.max(100,Math.ceil((contentHeight+8)*25.4/96));
   await window.html2pdf().set({
    margin:0,
-   filename:(label||'Bien-lai')+'.pdf',
+   filename:safeLabel+'.pdf',
    image:{type:'jpeg',quality:.98},
-   html2canvas:{scale:3,useCORS:true,backgroundColor:'#fff',width:PAPER_PX,windowWidth:PAPER_PX,windowHeight:contentHeight+8,scrollX:0,scrollY:0},
-   jsPDF:{unit:'mm',format:[80,receiptHeightMm],orientation:'portrait',compress:true},
-   pagebreak:{mode:['css','legacy']}
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',width:PAPER_PX,windowWidth:PAPER_PX,scrollX:0,scrollY:0},
+   jsPDF:{unit:'mm',format:[80,297],orientation:'portrait',compress:true},
+   pagebreak:{mode:['css','legacy'],avoid:['.receipt-item','.receipt-meta','.receipt-stats','.receipt-totals']}
   }).from(clone).save();
-  notify('Đã tạo biên lai giấy cuộn 80mm.');
- }catch(error){console.error('Receipt PDF export failed:',error);notify('Chưa tạo được biên lai PDF. Bà hãy thử lại nhé.')}
+  notify('Đã tải biên lai PDF. Nội dung dài sẽ tự chia thành nhiều trang giấy cuộn.');
+ }catch(error){console.error('Receipt PDF export failed:',error);notify('Chưa tạo được PDF. Bà thử lại giúp mình nhé.')}
  finally{host.remove()}
 }
 
