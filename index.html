@@ -1795,7 +1795,7 @@ body.theme-neon #modal #shiftForm .row .btn{
 .home-focus-top small{font-size:9px;letter-spacing:.9px;font-weight:850;color:#9a8bb2}
 .home-focus-status{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#fff0dc;color:#a86a25}
 .home-focus-status.live{background:#e7f7ef;color:#26805c}.home-focus-status.done{background:#e9f1ff;color:#536ca7}
-.home-focus-company{font-size:21px;font-weight:850;letter-spacing:-.45px;color:#352b4c;margin-top:17px}
+.home-focus-company{font-size:24px;font-weight:900;letter-spacing:-.6px;color:#35234f;margin-top:17px;line-height:1.2;overflow-wrap:anywhere;text-shadow:0 1px 0 #fff}.home-focus-card+.home-focus-card{margin-top:12px}
 .home-focus-position{font-size:11px;color:#847a92;margin-top:4px}
 .home-focus-time{display:grid;grid-template-columns:1fr auto 1fr 1fr;gap:10px;align-items:center;padding:14px 0;margin:13px 0 12px;border-top:1px solid #eee8f4;border-bottom:1px solid #eee8f4}
 .home-focus-time>div{min-width:0}.home-focus-time small{display:block;font-size:8px;letter-spacing:.7px;color:#988da8;font-weight:800}
@@ -1858,7 +1858,7 @@ body.theme-neon .home-goal-edit input{background:#fff!important;color:#302943!im
 </div>
 <div class="home-section-title"><div><small>YOUR SHIFT</small><h2>Ca làm hôm nay</h2></div><button class="btn small" onclick="openShift()">＋ Thêm ca</button></div>
 <div id="homeShiftFocus" class="home-shift-focus"></div>
-<div class="home-section-title hidden" id="homeOtherHeading"><div><small>TODAY</small><h2>Các ca khác hôm nay</h2></div></div><div id="todayList"></div>
+
 <div class="home-grid">
  <section class="home-widget"><div class="home-widget-head"><div><small>WEEKLY INCOME</small><h3>Thu nhập theo tuần</h3></div><span id="homeWeekLabel" class="home-chip">Tuần này</span></div><div class="home-week-total" id="homeWeekTotal">0đ</div><div id="homeWeekChart" class="home-week-chart"></div></section>
  <section class="home-widget"><div class="home-widget-head"><div><small>WORK BREAKDOWN</small><h3>Phân bổ công việc</h3></div><span class="home-chip">Tháng này</span></div><div id="homeWorkDistribution" class="home-work-distribution"></div></section>
@@ -1953,17 +1953,20 @@ function renderHome(){
  $('todayLabel').textContent=now.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  let m=today.slice(0,7),ms=shifts.filter(s=>s.work_date.startsWith(m));
  $('mShifts').textContent=ms.length;$('mHours').textContent=fmt(ms.reduce((n,s)=>n+dur(s),0));$('mPay').textContent=money(ms.filter(s=>s.completed).reduce((n,s)=>n+shiftPay(s),0));
- let minuteNow=now.getHours()*60+now.getMinutes(),focus=list.find(s=>s.actual_checkin&&!s.actual_checkout)||list.find(s=>minuteNow>=mins(s.start_time)&&minuteNow<mins(s.end_time)&&!s.completed)||list.find(s=>mins(s.start_time)>minuteNow)||list.find(s=>!s.completed)||list[0];
- if(!focus){$('homeShiftFocus').innerHTML='<div class="home-shift-empty"><span>☁️</span><b>Hôm nay chưa có ca làm</b><p>Thêm ca mới hoặc nghỉ ngơi một chút nhé.</p><button class="btn" onclick="openShift()">＋ Thêm ca làm</button></div>'}
- else{
-  let start=mins(focus.start_time),end=mins(focus.end_time),elapsed=Math.max(0,Math.min(end-start,minuteNow-start)),progress=end>start?Math.round(elapsed/(end-start)*100):0;
-  if(focus.actual_checkin&&!focus.actual_checkout)progress=Math.max(progress,Math.min(99,Math.round(Math.max(0,minuteNow-mins(focus.actual_checkin))/Math.max(1,end-start)*100)));
-  if(focus.completed)progress=100;
-  let passed=isPassedShift(focus),status=passed?'Đã pass ca':focus.completed?'Đã hoàn thành':focus.actual_checkin&&!focus.actual_checkout?'Đang làm việc':minuteNow<start?'Sắp bắt đầu':minuteNow>=end?'Chờ xác nhận hoàn thành':'Đang trong ca';
-  let pct=focus.completed?100:progress;
-  $('homeShiftFocus').innerHTML='<article class="home-focus-card"><div class="home-focus-top"><div><small>CA ĐƯỢC ƯU TIÊN</small><span class="home-focus-status '+(focus.completed?'done':focus.actual_checkin?'live':'')+'">'+status+'</span></div><button class="btn light small" onclick="openShiftDetails(\''+focus.id+'\')">Chi tiết ↗</button></div><div class="home-focus-company">'+esc(focus.company||'Ca làm việc')+'</div><div class="home-focus-position">'+esc(focus.position||'')+' · '+dateVN(focus.work_date)+'</div><div class="home-focus-time"><div><small>GIỜ VÀO</small><b>'+timeHM(focus.start_time)+'</b></div><span>→</span><div><small>GIỜ RA</small><b>'+timeHM(focus.end_time)+'</b></div><div class="home-focus-duration"><small>THỜI LƯỢNG</small><b>'+fmt(dur(focus))+'</b></div></div><div class="home-progress-head"><span>Tiến độ ca làm</span><b>'+pct+'%</b></div><div class="home-progress-track"><i style="width:'+pct+'%"></i></div><div class="home-progress-foot"><span>'+(focus.actual_checkin?'Đã vào lúc '+timeHM(focus.actual_checkin):'Chưa ghi nhận giờ vào')+'</span><span>'+(focus.actual_checkout?'Ra lúc '+timeHM(focus.actual_checkout):'Dự kiến '+timeHM(focus.end_time))+'</span></div><div class="home-focus-actions"><button class="btn home-checkin" onclick="checkTime(\''+focus.id+'\',\'actual_checkin\')" '+(focus.actual_checkin?'':'')+'>'+ (focus.actual_checkin?'↻ Cập nhật giờ vào':'↘ Chấm giờ vào')+'</button><button class="btn home-checkout" onclick="checkTime(\''+focus.id+'\',\'actual_checkout\')">'+(focus.actual_checkout?'↻ Cập nhật giờ ra':'↗ Chấm giờ ra')+'</button></div></article>';
+ let minuteNow=now.getHours()*60+now.getMinutes();
+ if(!list.length){
+  $('homeShiftFocus').innerHTML='<div class="home-shift-empty"><span>☁️</span><b>Hôm nay chưa có ca làm</b><p>Thêm ca mới hoặc nghỉ ngơi một chút nhé.</p><button class="btn" onclick="openShift()">＋ Thêm ca làm</button></div>';
+ }else{
+  $('homeShiftFocus').innerHTML=list.map((shift,index)=>{
+   let start=mins(shift.start_time),end=mins(shift.end_time),elapsed=Math.max(0,Math.min(end-start,minuteNow-start)),progress=end>start?Math.round(elapsed/(end-start)*100):0;
+   if(shift.actual_checkin&&!shift.actual_checkout)progress=Math.max(progress,Math.min(99,Math.round(Math.max(0,minuteNow-mins(shift.actual_checkin))/Math.max(1,end-start)*100)));
+   if(shift.completed)progress=100;
+   let passed=isPassedShift(shift),status=passed?'Đã pass ca':shift.completed?'Đã hoàn thành':shift.actual_checkin&&!shift.actual_checkout?'Đang làm việc':minuteNow<start?'Sắp bắt đầu':minuteNow>=end?'Chờ xác nhận hoàn thành':'Đang trong ca';
+   let pct=shift.completed?100:progress;
+   return '<article class="home-focus-card"><div class="home-focus-top"><div><small>CA LÀM '+(index+1)+'</small><span class="home-focus-status '+(shift.completed?'done':shift.actual_checkin?'live':'')+'">'+status+'</span></div><button class="btn light small" onclick="openShiftDetails(\''+shift.id+'\')">Chi tiết ↗</button></div><div class="home-focus-company">'+esc(shift.company||'Ca làm việc')+'</div><div class="home-focus-position">'+esc(shift.position||'Chưa ghi vị trí')+' · '+dateVN(shift.work_date)+'</div><div class="home-focus-time"><div><small>GIỜ VÀO</small><b>'+timeHM(shift.start_time)+'</b></div><span>→</span><div><small>GIỜ RA</small><b>'+timeHM(shift.end_time)+'</b></div><div class="home-focus-duration"><small>THỜI LƯỢNG</small><b>'+fmt(dur(shift))+'</b></div></div><div class="home-progress-head"><span>Tiến độ ca làm</span><b>'+pct+'%</b></div><div class="home-progress-track"><i style="width:'+pct+'%"></i></div><div class="home-progress-foot"><span>'+(shift.actual_checkin?'Đã vào lúc '+timeHM(shift.actual_checkin):'Chưa ghi nhận giờ vào')+'</span><span>'+(shift.actual_checkout?'Ra lúc '+timeHM(shift.actual_checkout):'Dự kiến '+timeHM(shift.end_time))+'</span></div><div class="home-focus-actions"><button class="btn home-checkin" onclick="checkTime(\''+shift.id+'\',\'actual_checkin\')">'+(shift.actual_checkin?'↻ Cập nhật giờ vào':'↘ Chấm giờ vào')+'</button><button class="btn home-checkout" onclick="checkTime(\''+shift.id+'\',\'actual_checkout\')">'+(shift.actual_checkout?'↻ Cập nhật giờ ra':'↗ Chấm giờ ra')+'</button></div></article>';
+  }).join('');
  }
- let otherToday=list.filter(s=>!focus||String(s.id)!==String(focus.id));$('homeOtherHeading').classList.toggle('hidden',!otherToday.length);$('todayList').innerHTML=otherToday.map(shiftCard).join('');
+ $('homeOtherHeading').classList.add('hidden');$('todayList').innerHTML='';
  let week=homeWeekRange(today),weekRows=shifts.filter(s=>week.includes(s.work_date)&&s.completed&&!isPassedShift(s)),daily=week.map(day=>weekRows.filter(s=>s.work_date===day).reduce((n,s)=>n+shiftPay(s),0)),max=Math.max(1,...daily),total=daily.reduce((a,b)=>a+b,0);
  $('homeWeekLabel').textContent=dateVN(week[0])+' – '+dateVN(week[6]);$('homeWeekTotal').textContent=money(total);
  $('homeWeekChart').innerHTML=week.map((day,i)=>'<div class="home-week-col"><b>'+money(daily[i])+'</b><div class="home-week-barbox"><i style="height:'+Math.max(daily[i]?5:2,Math.round(daily[i]/max*100))+'%"></i></div><small>'+['T2','T3','T4','T5','T6','T7','CN'][i]+'</small></div>').join('');
