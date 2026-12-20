@@ -2060,10 +2060,10 @@ function createFilteredReceiptPDF(){
  const label=mode==='day'?'Ngày '+dateVN(period):'Tháng '+period.split('-').reverse().join('/');
  const jobLabel=[company,position].filter(Boolean).join(' · ')||rows.map(s=>[s.company,s.position].filter(Boolean).join(' · ')).filter(Boolean).join('; ');
  const history=[...passed.map(s=>({s,type:'pass',label:'Pass ca'})),...received.map(s=>({s,type:'receive',label:'Nhận ca'})),...exchanges.map(s=>({s,type:'exchange',label:'Đổi ca'}))].sort((a,b)=>a.s.work_date.localeCompare(b.s.work_date)||String(a.s.start_time||'').localeCompare(String(b.s.start_time||'')));
- const historyHtml=history.length?history.map(x=>{const m=readShiftMeta(x.s.notes);return '<tr><td>'+dateVN(x.s.work_date)+'</td><td>'+esc(x.s.company||'—')+'</td><td>'+esc(x.s.position||'—')+'</td><td>'+esc(x.label)+'</td><td>'+timeHM(x.s.start_time)+' – '+timeHM(x.s.end_time)+'</td><td>'+esc(m.person||'—')+'</td><td>'+esc(m.note||'—')+'</td></tr>'}).join(''):'<tr><td colspan="7">Không có lịch sử nhận ca/pass ca trong kỳ này.</td></tr>';
- const detail=completed.map(s=>{const fee=Number(s.extra_pay||0),pay=dur(s)/60*Number(s.hourly_wage||0)+fee;return '<tr><td>'+dateVN(s.work_date)+'</td><td>'+timeHM(s.start_time)+' – '+timeHM(s.end_time)+'</td><td>'+money(fee)+'</td><td>'+esc(shiftStatsNote(s)||'—')+'</td><td class="receipt-money">'+money(pay)+'</td></tr>'}).join('');
+ const historyHtml=history.length?history.map(x=>{const m=readShiftMeta(x.s.notes);return '<div class="receipt-item"><div class="receipt-item-top"><b>'+dateVN(x.s.work_date)+' · '+esc(x.label)+'</b><strong>'+timeHM(x.s.start_time)+' – '+timeHM(x.s.end_time)+'</strong></div><div class="receipt-item-sub">'+esc([x.s.company,x.s.position].filter(Boolean).join(' · ')||'—')+'</div><div class="receipt-item-note">Người liên quan: '+esc(m.person||'—')+' · Ghi chú: '+esc(m.note||'—')+'</div></div>'}).join(''):'<div class="receipt-empty">Không có lịch sử nhận ca/pass ca trong kỳ này.</div>';
+ const detail=completed.map(s=>{const fee=Number(s.extra_pay||0),pay=dur(s)/60*Number(s.hourly_wage||0)+fee;return '<div class="receipt-item receipt-pay-item"><div class="receipt-item-top"><b>'+dateVN(s.work_date)+'</b><strong>'+money(pay)+'</strong></div><div class="receipt-item-sub">Giờ làm: '+timeHM(s.start_time)+' – '+timeHM(s.end_time)+'</div><div class="receipt-item-note">Thưởng thêm: '+money(fee)+' · Ghi chú: '+esc(shiftStatsNote(s)||'—')+'</div></div>'}).join('');
  const receiptDate=new Date().toLocaleDateString('vi-VN');
- $('pdfExportRoot').innerHTML='<article class="receipt-report"><header><div class="receipt-mark">🐱</div><div><h1>BIÊN LAI THU NHẬP</h1><p>CHẤM CÔNG PRO · CHI TIẾT CÔNG VIỆC VÀ THANH TOÁN</p></div></header><section class="receipt-meta"><div><small>MÃ BIÊN LAI</small><b>CCP-'+String(Date.now()).slice(-8)+'</b></div><div><small>NGÀY LẬP</small><b>'+receiptDate+'</b></div><div><small>KỲ THỐNG KÊ</small><b>'+esc(label)+'</b></div></section><section class="receipt-job"><small>THÔNG TIN CÔNG VIỆC</small><h2>'+esc(jobLabel||'Công việc')+'</h2></section><h3>THỐNG KÊ CA LÀM</h3><section class="receipt-stats"><div><b>'+rows.length+'</b><small>Tổng ca được xếp</small></div><div><b>'+completed.length+'</b><small>Ca hoàn thành</small></div><div><b>'+passed.length+'</b><small>Ca pass</small></div><div><b>'+received.length+'</b><small>Ca nhận thêm</small></div></section><h3>LỊCH SỬ NHẬN CA / PASS CA</h3><table class="receipt-table"><thead><tr><th>Ngày</th><th>Công ty</th><th>Vị trí</th><th>Nội dung</th><th>Khung giờ</th><th>Người liên quan</th><th>Ghi chú</th></tr></thead><tbody>'+historyHtml+'</tbody></table><h3>BẢNG CHI TIẾT CA LÀM ĐÃ HOÀN THÀNH</h3><table class="receipt-table"><thead><tr><th>Ngày</th><th>Giờ làm</th><th>Thưởng thêm</th><th>Ghi chú</th><th>Tổng tiền</th></tr></thead><tbody>'+(detail||'<tr><td colspan="5">Chưa có ca hoàn thành trong kỳ này.</td></tr>')+'</tbody></table><section class="receipt-totals"><div><span>Tổng thời gian hoàn thành</span><b>'+fmt(minutes)+'</b></div><div><span>Lương cơ bản</span><b>'+money(base)+'</b></div><div><span>Thưởng / hỗ trợ</span><b>'+money(extra)+'</b></div><div class="receipt-grand"><span>TỔNG THỰC LÃNH</span><b>'+money(total)+'</b></div></section><footer>Biên lai được tổng hợp từ dữ liệu chấm công · '+receiptDate+'</footer></article>';
+ $('pdfExportRoot').innerHTML='<article class="receipt-report"><header><div class="receipt-mark">🐱</div><div><h1>BIÊN LAI THU NHẬP</h1><p>CHẤM CÔNG PRO · CHI TIẾT CÔNG VIỆC VÀ THANH TOÁN</p></div></header><section class="receipt-meta"><div><small>MÃ BIÊN LAI</small><b>CCP-'+String(Date.now()).slice(-8)+'</b></div><div><small>NGÀY LẬP</small><b>'+receiptDate+'</b></div><div><small>KỲ THỐNG KÊ</small><b>'+esc(label)+'</b></div></section><section class="receipt-job"><small>THÔNG TIN CÔNG VIỆC</small><h2>'+esc(jobLabel||'Công việc')+'</h2></section><h3>THỐNG KÊ CA LÀM</h3><section class="receipt-stats"><div><b>'+rows.length+'</b><small>Tổng ca được xếp</small></div><div><b>'+completed.length+'</b><small>Ca hoàn thành</small></div><div><b>'+passed.length+'</b><small>Ca pass</small></div><div><b>'+received.length+'</b><small>Ca nhận thêm</small></div></section><h3>LỊCH SỬ NHẬN CA / PASS CA</h3><div class="receipt-list">'+historyHtml+'</div><h3>CHI TIẾT CA LÀM ĐÃ HOÀN THÀNH</h3><div class="receipt-list">'+(detail||'<div class="receipt-empty">Chưa có ca hoàn thành trong kỳ này.</div>')+'</div><section class="receipt-totals"><div><span>Tổng thời gian hoàn thành</span><b>'+fmt(minutes)+'</b></div><div><span>Lương cơ bản</span><b>'+money(base)+'</b></div><div><span>Thưởng / hỗ trợ</span><b>'+money(extra)+'</b></div><div class="receipt-grand"><span>TỔNG THỰC LÃNH</span><b>'+money(total)+'</b></div></section><footer>Biên lai được tổng hợp từ dữ liệu chấm công · '+receiptDate+'</footer></article>';
  closeExportModal();
  downloadReceiptPDF('Bien-lai-'+String(jobLabel||'cong-viec').replace(/[^0-9a-zA-ZÀ-ỹ_-]+/g,'-')+'-'+(mode==='day'?period:period));
 }
@@ -2071,62 +2071,53 @@ function createFilteredReceiptPDF(){
 async function downloadReceiptPDF(label){
  if(typeof window.html2pdf!=='function'){notify('Chưa tải được bộ tạo PDF. Hãy kiểm tra kết nối mạng rồi thử lại.');return}
  const source=$('pdfExportRoot'),clone=source.cloneNode(true);clone.id='pdfExportRoot';
- clone.style.cssText='display:block!important;position:relative!important;inset:auto!important;width:302px!important;max-width:302px!important;min-width:302px!important;margin:0!important;padding:0!important;background:#fff!important;visibility:visible!important;box-sizing:border-box!important';
- const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:302px;background:#fff;z-index:-1;visibility:visible;overflow:visible';
+ clone.style.cssText='display:block!important;position:relative!important;width:302px!important;max-width:302px!important;min-width:302px!important;margin:0!important;padding:0!important;background:#fff!important;visibility:visible!important;box-sizing:border-box!important';
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:0;top:0;width:302px;background:#fff;z-index:2147483000;visibility:visible;pointer-events:none;overflow:visible';
  const style=document.createElement('style');style.textContent=`html,body{background:#fff!important;margin:0!important;padding:0!important}
 *{box-sizing:border-box}
 #pdfExportRoot{display:block!important;position:relative!important;width:302px!important;max-width:302px!important;min-width:302px!important;background:#fff!important}
-.receipt-report{width:302px!important;max-width:302px!important;padding:15px 15px 18px!important;font-family:Arial,sans-serif;color:#262626;background:#fff;font-size:10px;position:relative;box-sizing:border-box}
-.receipt-report:before{content:"";display:block;height:4px;margin:-15px -15px 13px;background:#252525}
-.receipt-report header{display:block;text-align:center;border-bottom:1px dashed #777;padding:0 0 12px;margin:0 0 11px}
-.receipt-mark{display:block;width:38px;height:38px;margin:0 auto 7px;padding:7px;border:1px solid #ddd;border-radius:50%;font-size:20px;text-align:center;background:#fff;box-shadow:none}
-.receipt-report h1{font-size:17px;letter-spacing:1.2px;color:#171717;margin:0;font-weight:900;text-align:center}
-.receipt-report header p{font-size:8px;letter-spacing:1.1px;color:#555;margin:4px 0 0;text-align:center}
-.receipt-meta{display:block;margin:9px 0 10px;padding:0 0 9px;border-bottom:1px dashed #999}
-.receipt-meta div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border:0;border-radius:0;background:transparent}
-.receipt-meta small,.receipt-job small,.receipt-stats small{display:inline-block;font-size:8px;letter-spacing:0;color:#555;margin:0;font-weight:400}
+.receipt-report{width:302px!important;max-width:302px!important;padding:15px 15px 18px!important;font-family:Arial,sans-serif;color:#222;background:#fff;font-size:10px;position:relative}
+.receipt-report:before{content:"";display:block;height:4px;margin:-15px -15px 13px;background:#222}
+.receipt-report header{text-align:center;border-bottom:1px dashed #777;padding:0 0 11px;margin:0 0 10px}
+.receipt-mark{display:block;width:34px;height:34px;margin:0 auto 6px;padding:5px;border:1px solid #ddd;border-radius:50%;font-size:19px;text-align:center}
+.receipt-report h1{font-size:16px;letter-spacing:1px;color:#111;margin:0;font-weight:900}
+.receipt-report header p{font-size:7px;letter-spacing:.7px;color:#555;margin:4px 0 0}
+.receipt-meta{margin:8px 0 9px;padding:0 0 8px;border-bottom:1px dashed #999}
+.receipt-meta div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.receipt-meta small,.receipt-job small{font-size:8px;color:#555;margin:0}
 .receipt-meta b{font-size:9px;color:#111;text-align:right;overflow-wrap:anywhere}
-.receipt-job{padding:9px 0;background:#fff;border:0;border-bottom:1px dashed #999;border-radius:0;margin:0 0 10px;text-align:center}
-.receipt-job h2{font-size:13px;color:#111;margin:4px 0 0;font-weight:800;overflow-wrap:anywhere}
-.receipt-report h3{font-size:10px;letter-spacing:.55px;color:#111;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid #333;font-weight:900}
-.receipt-stats{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px dashed #999}
-.receipt-stats div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:4px 0;border:0;border-radius:0;background:#fff;text-align:left}
-.receipt-stats b{font-size:11px;display:inline-block;color:#111;margin:0;white-space:nowrap}
-.receipt-table{display:block;width:100%;border-collapse:collapse;border-spacing:0;table-layout:auto;font-size:9px;margin:0 0 10px}
-.receipt-table thead{display:none}
-.receipt-table tbody{display:block;width:100%}
-.receipt-table tr{display:block;width:100%;padding:6px 0;border-bottom:1px dashed #aaa;break-inside:avoid;page-break-inside:avoid}
-.receipt-table td{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;width:100%;padding:2px 0;border:0!important;background:#fff!important;text-align:right;vertical-align:top;overflow-wrap:anywhere;word-break:normal;line-height:1.35}
-.receipt-table td:before{flex:0 0 42%;content:"";text-align:left;color:#555;font-size:8px;font-weight:400}
-.receipt-table:first-of-type tbody tr td:nth-child(1):before{content:"Loại ca"}
-.receipt-table:first-of-type tbody tr td:nth-child(2):before{content:"Vị trí"}
-.receipt-table:first-of-type tbody tr td:nth-child(3):before{content:"Nội dung"}
-.receipt-table:first-of-type tbody tr td:nth-child(4):before{content:"Khung giờ"}
-.receipt-table:first-of-type tbody tr td:nth-child(5):before{content:"Người liên quan"}
-.receipt-table:first-of-type tbody tr td:nth-child(6):before{content:"Ghi chú"}
-.receipt-table:nth-of-type(2) tbody tr td:nth-child(1):before{content:"Ngày"}
-.receipt-table:nth-of-type(2) tbody tr td:nth-child(2):before{content:"Giờ làm"}
-.receipt-table:nth-of-type(2) tbody tr td:nth-child(3):before{content:"Thưởng thêm"}
-.receipt-table:nth-of-type(2) tbody tr td:nth-child(4):before{content:"Ghi chú"}
-.receipt-table:nth-of-type(2) tbody tr td:nth-child(5):before{content:"Tổng tiền"}
-.receipt-table td[colspan]{display:block;text-align:center;padding:8px 0}
-.receipt-table td[colspan]:before{content:none!important}
-.receipt-table .receipt-money{text-align:right;font-weight:800;color:#111;white-space:normal}
-.receipt-totals{margin:10px 0 0;width:100%;border-top:1px dashed #777;padding-top:7px}
-.receipt-totals div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
-.receipt-totals span{color:#444;font-size:9px}.receipt-totals b{white-space:nowrap;color:#111;font-size:9px}
-.receipt-totals .receipt-grand{margin-top:7px;padding:9px 0;background:#fff;border:0;border-top:2px solid #222;border-bottom:2px double #222;border-radius:0;color:#111;font-weight:900}
-.receipt-grand span{font-size:10px;letter-spacing:.3px;color:#111;font-weight:900}
-.receipt-grand b{font-size:17px;color:#111}
-.receipt-report footer{font-size:8px;color:#555;margin-top:12px;text-align:center;border-top:1px dashed #999;padding-top:9px;line-height:1.5}
-@media print{.receipt-report{break-inside:auto}.receipt-report h3,.receipt-stats,.receipt-totals{break-inside:avoid}.receipt-table tr{break-inside:avoid;page-break-inside:avoid}}`;
+.receipt-job{padding:7px 0;border-bottom:1px dashed #999;margin:0 0 9px;text-align:center}
+.receipt-job h2{font-size:12px;color:#111;margin:3px 0 0;font-weight:800;overflow-wrap:anywhere}
+.receipt-report h3{font-size:9px;letter-spacing:.35px;color:#111;margin:11px 0 5px;padding-bottom:4px;border-bottom:1px solid #333;font-weight:900}
+.receipt-stats{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin:0 0 8px;padding-bottom:7px;border-bottom:1px dashed #999}
+.receipt-stats div{display:flex;justify-content:space-between;align-items:baseline;gap:5px;padding:3px 0}
+.receipt-stats b{font-size:10px;color:#111;white-space:nowrap}
+.receipt-stats small{font-size:7px;color:#555}
+.receipt-list{width:100%;margin:0 0 8px}
+.receipt-item{padding:6px 0;border-bottom:1px dashed #aaa;break-inside:avoid;page-break-inside:avoid}
+.receipt-item-top{display:flex;justify-content:space-between;align-items:baseline;gap:7px;font-size:9px}
+.receipt-item-top b{font-weight:800;color:#111}
+.receipt-item-top strong{font-size:9px;color:#111;text-align:right}
+.receipt-item-sub{font-size:8px;color:#333;margin-top:3px;line-height:1.35}
+.receipt-item-note{font-size:8px;color:#555;margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+.receipt-pay-item{padding:7px 0}
+.receipt-empty{font-size:8px;color:#555;text-align:center;padding:8px 0;border-bottom:1px dashed #aaa}
+.receipt-totals{margin:9px 0 0;width:100%;border-top:1px dashed #777;padding-top:6px}
+.receipt-totals div{display:flex;justify-content:space-between;gap:9px;padding:3px 0}
+.receipt-totals span{color:#444;font-size:8px}.receipt-totals b{white-space:nowrap;color:#111;font-size:9px}
+.receipt-totals .receipt-grand{margin-top:6px;padding:8px 0;background:#fff;border:0;border-top:2px solid #222;border-bottom:3px double #222;border-radius:0;font-weight:900}
+.receipt-grand span{font-size:9px;color:#111;font-weight:900}
+.receipt-grand b{font-size:16px;color:#111}
+.receipt-report footer{font-size:7px;color:#555;margin-top:10px;text-align:center;border-top:1px dashed #999;padding-top:8px;line-height:1.5}
+`;
  host.appendChild(style);host.appendChild(clone);document.body.appendChild(host);
  try{
-  const receiptHeightMm=Math.max(120,Math.ceil((clone.scrollHeight+28)*25.4/96));
-  await window.html2pdf().set({margin:2,filename:(label||'Bien-lai')+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',windowWidth:302,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[80,receiptHeightMm],orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(clone).save();
-  notify('Đã tạo và tải biên lai cuộn giấy nhiệt về máy.');
- }
- catch(error){console.error('Receipt PDF export failed:',error);notify('Chưa tạo được biên lai PDF. Bà hãy thử lại khi kết nối mạng ổn định nhé.')}
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const contentHeight=clone.scrollHeight;
+  const receiptHeightMm=Math.max(120,Math.ceil((contentHeight+18)*25.4/96));
+  await window.html2pdf().set({margin:2,filename:(label||'Bien-lai')+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',windowWidth:302,windowHeight:Math.max(600,contentHeight+20),scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[80,receiptHeightMm],orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(clone).save();
+  notify('Đã tạo và tải biên lai giấy cuộn về máy.');
+ }catch(error){console.error('Receipt PDF export failed:',error);notify('Chưa tạo được biên lai PDF. Bà hãy thử lại nhé.')}
  finally{host.remove()}
 }
 
