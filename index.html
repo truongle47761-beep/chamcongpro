@@ -2144,9 +2144,9 @@ async function downloadReceiptPDF(label){
    margin:0,
    filename:safeLabel+'.pdf',
    image:{type:'jpeg',quality:.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',width:PAPER_PX,windowWidth:PAPER_PX,scrollX:0,scrollY:0},
-   jsPDF:{unit:'mm',format:[80,297],orientation:'portrait',compress:true},
-   pagebreak:{mode:['css','legacy'],avoid:['.receipt-item','.receipt-meta','.receipt-stats','.receipt-totals']}
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',width:PAPER_PX,height:contentHeight,windowWidth:PAPER_PX,windowHeight:contentHeight+100,scrollX:0,scrollY:0},
+   jsPDF:{unit:'mm',format:[80,receiptHeightMm],orientation:'portrait',compress:true},
+   pagebreak:{mode:[]}
   }).from(clone).save();
   notify('Đã tải biên lai PDF. Nội dung dài sẽ tự chia thành nhiều trang giấy cuộn.');
  }catch(error){console.error('Receipt PDF export failed:',error);notify('Chưa tạo được PDF. Bà thử lại giúp mình nhé.')}
