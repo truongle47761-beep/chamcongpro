@@ -2087,10 +2087,42 @@ function showReceiptPreview(fileLabel){
  paper.appendChild(previewStyle);paper.appendChild(copy);viewport.appendChild(paper);
  const actions=document.createElement('div');actions.style.cssText='flex:none;display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e8e1f0';
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Quay lại';cancel.style.cssText='flex:1;min-height:46px;border:1px solid #e5dced;border-radius:14px;background:#fff;color:#5b4c70;font-weight:700;font-size:14px';cancel.onclick=()=>overlay.remove();
- const save=document.createElement('button');save.type='button';save.textContent='↓ Tải PDF';save.style.cssText='flex:1.5;min-height:46px;border:0;border-radius:14px;background:linear-gradient(135deg,#8062c5,#a77bd5);color:#fff;font-weight:800;font-size:15px;box-shadow:0 5px 14px #8062c544';save.onclick=()=>downloadReceiptPDF(fileLabel);
+ const save=document.createElement('button');save.type='button';save.textContent='↓ Tải ảnh PNG';save.style.cssText='flex:1.5;min-height:46px;border:0;border-radius:14px;background:linear-gradient(135deg,#8062c5,#a77bd5);color:#fff;font-weight:800;font-size:15px;box-shadow:0 5px 14px #8062c544';save.onclick=()=>downloadReceiptImage(fileLabel);
  actions.append(cancel,save);panel.append(top,viewport,actions);overlay.appendChild(panel);
  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
  document.body.appendChild(overlay);
+}
+
+
+async function downloadReceiptImage(label){
+ if(typeof window.html2pdf!=='function'){notify('Chưa tải được bộ tạo ảnh. Hãy kiểm tra kết nối mạng rồi thử lại.');return}
+ const preview=$('receiptPreviewOverlay');
+ const source=preview?.querySelector('.receipt-report');
+ if(!source){notify('Không tìm thấy biên lai đang xem trước. Hãy mở lại rồi thử nhé.');return}
+ const safeLabel=String(label||'Bien-lai').replace(/[^0-9a-zA-ZÀ-ỹ_-]+/g,'-');
+ const button=preview.querySelector('button[style*="linear-gradient"]');
+ if(button){button.disabled=true;button.textContent='Đang tạo ảnh…';button.style.opacity='.65'}
+ try{
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const worker=window.html2pdf().set({
+   margin:0,
+   image:{type:'png',quality:1},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',width:302,windowWidth:302,scrollX:0,scrollY:0},
+   jsPDF:{unit:'mm',format:[80,300],orientation:'portrait'}
+  }).from(source).toCanvas();
+  const canvas=await worker.get('canvas');
+  if(!canvas||!canvas.width||!canvas.height)throw new Error('Canvas ảnh rỗng');
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('Không tạo được PNG')), 'image/png'));
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=safeLabel+'.png';a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  notify('Đã tạo ảnh biên lai PNG. Nếu iPhone mở ảnh thay vì tải, hãy nhấn Chia sẻ → Lưu vào Ảnh.');
+ }catch(error){
+  console.error('Receipt image export failed:',error);
+  notify('Chưa tạo được ảnh biên lai. Bà thử lại giúp mình nhé.');
+ }finally{
+  if(button){button.disabled=false;button.textContent='↓ Tải ảnh PNG';button.style.opacity='1'}
+ }
 }
 
 async function downloadReceiptPDF(label){
