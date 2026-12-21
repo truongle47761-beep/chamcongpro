@@ -2669,7 +2669,7 @@ if(e.target.id==='wageSaved'&&e.target.selectedIndex>0){const op=e.target.option
 if(e.target.closest('#shiftForm'))update();
 });
 const old=window.openShift;
-if(typeof old==='function')window.openShift=function(s){old(s);const st=q('shiftCompleted')?.value||'false',tr=q('shiftTransferType')?.value||'normal';document.querySelectorAll('[name="sfStatus"]').forEach(r=>r.checked=r.value===st);document.querySelectorAll('[name="sfTransfer"]').forEach(r=>r.checked=r.value===tr);update()};
+if(typeof old==='function')window.openShift=function(s){old(s);const st=q('shiftCompleted')?.value||'false',tr=q('shiftTransferType')?.value||'normal';if(q('sfOffDay'))q('sfOffDay').checked=(offDays||[]).some(x=>x.work_date===q('date')?.value);document.querySelectorAll('[name="sfStatus"]').forEach(r=>r.checked=r.value===st);document.querySelectorAll('[name="sfTransfer"]').forEach(r=>r.checked=r.value===tr);update()};
 const oldSync=window.syncReminderUI;
 if(typeof oldSync==='function')window.syncReminderUI=function(){oldSync();document.querySelectorAll('.sf-reminder-options button').forEach(b=>b.classList.toggle('active',Number(b.dataset.minutes)===Number(q('reminder')?.value||0)))};
 document.addEventListener('click',e=>{const b=e.target.closest('.sf-reminder-options button');if(b){document.querySelectorAll('.sf-reminder-options button').forEach(x=>x.classList.toggle('active',x===b))}});
