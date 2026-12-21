@@ -2010,6 +2010,7 @@ body.theme-neon .home-goal-edit input{background:#fff!important;color:#302943!im
 
 #shiftForm .sf-picked-time{display:flex;align-items:baseline;gap:5px;margin:0 0 8px;color:#9b90a8;font-size:12px}#shiftForm .sf-picked-time b{font-size:20px;color:#70549c}#shiftForm #reminderPicker{display:block}
 #shiftForm .sf-dayoff{display:flex;align-items:center;gap:11px;padding:5px 0;color:#39323f;font-size:15px;font-weight:600}#shiftForm .sf-dayoff input{width:20px;height:20px;accent-color:#8064c8}
+#shiftForm .sf-saved-times{margin:14px 0 16px;padding:14px;border-radius:20px;background:linear-gradient(135deg,#faf7fd,#f0eaf7);border:1px solid #eee6f5}#shiftForm .sf-saved-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}#shiftForm .sf-saved-title>div{display:flex;flex-direction:column;gap:4px}#shiftForm .sf-saved-title b{font-size:14px;color:#55456d}#shiftForm .sf-saved-title small{font-size:12px;color:#a094ad}#shiftForm .sf-saved-title>span{flex:none;border-radius:20px;background:#e9def7;color:#8065a4;padding:5px 9px;font-size:11px;font-weight:700}#shiftForm .sf-saved-rail{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;padding:1px 1px 9px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}#shiftForm .sf-time-preset{position:relative;flex:0 0 142px;min-height:82px;padding:12px;border:1.5px solid #e7deef;border-radius:17px;background:#fff;color:#55456d;text-align:left;scroll-snap-align:start;cursor:pointer}#shiftForm .sf-time-preset:active{transform:scale(.98)}#shiftForm .sf-time-preset.selected{border-color:#a98bd6;background:#eee5fa;box-shadow:0 0 0 2px #e4d8f4}#shiftForm .sf-time-preset strong{display:block;padding-right:15px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shiftForm .sf-time-preset span{display:block;margin-top:8px;font-size:15px;font-weight:800;color:#795ba2;white-space:nowrap}#shiftForm .sf-time-preset small{display:block;margin-top:4px;color:#a397ae;font-size:10px}#shiftForm .sf-time-preset .sf-preset-delete{position:absolute;right:7px;top:7px;border:0;background:transparent;color:#b3a7bc;font-size:16px;line-height:1;padding:2px}#shiftForm .sf-saved-empty{flex:0 0 100%;padding:13px;border-radius:14px;background:#fff;color:#a397ae;font-size:12px}#shiftForm .sf-save-time-row{display:flex;gap:8px;align-items:center;margin-top:5px}#shiftForm .sf-save-time-row input{min-width:0;flex:1;min-height:42px!important;padding:9px 12px!important;font-size:13px!important;background:#fff!important}#shiftForm .sf-save-time-row button{flex:none;min-height:42px;border:0;border-radius:999px;padding:0 13px;background:#8065a4;color:#fff;font-size:12px;font-weight:700}
 </style></head>
 <body>
 <noscript><div style="max-width:520px;margin:10vh auto;padding:24px;background:#fff;border:1px solid #eee;border-radius:18px;font:15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#28243a;line-height:1.6"><h2>CHẤM CÔNG PRO</h2><p>Trình duyệt đang tắt JavaScript. Hãy bật JavaScript cho trang này rồi tải lại.</p></div></noscript>
@@ -2060,6 +2061,7 @@ body.theme-neon .home-goal-edit input{background:#fff!important;color:#302943!im
 <div class="field"><label>Mức lương đã lưu</label><select id="wageSaved"><option value="">▾ Chọn mức lương đã lưu</option></select></div><div class="field"><label>Mức lương / giờ (VNĐ)</label><input id="wage" type="number" min="0" value="22000"></div></section>
 <section class="sf-card"><header class="sf-head"><i class="mint">◷</i><div><h3>02 · Thiết lập giờ</h3><p>Chọn mẫu giờ hoặc nhập thủ công</p></div></header>
 <div class="field"><label>Ngày làm việc</label><input id="date" type="date" required></div>
+<div class="sf-saved-times"><div class="sf-saved-title"><div><b>Mẫu giờ đã lưu</b><small>Chạm vào mẫu để điền nhanh giờ làm</small></div><span id="sfSavedCount">0 mẫu</span></div><div id="sfSavedTimeList" class="sf-saved-rail" aria-label="Danh sách mẫu giờ đã lưu"></div><div class="sf-save-time-row"><input id="sfSavedTimeName" type="text" maxlength="32" placeholder="Đặt tên mẫu, ví dụ: Ca sáng"><button type="button" onclick="saveTimePreset()">＋ Lưu giờ này</button></div></div>
 <div class="sf-time"><b>GIỜ LÀM DỰ KIẾN</b><div class="grid2"><div class="field"><label>Giờ vào</label><input id="start" type="time" required></div><div class="field"><label>Giờ ra</label><input id="end" type="time" required></div></div><div class="sf-duration"><span>Tổng thời gian</span><strong id="sfHours">6.00 giờ</strong></div></div>
 <details class="sf-actual"><summary>Giờ vào / ra thực tế<small>Không bắt buộc nhập trước</small></summary><div class="grid2"><div class="field"><label>Giờ vào thực tế</label><input id="actualCheckin" type="time"></div><div class="field"><label>Giờ ra thực tế</label><input id="actualCheckout" type="time"></div></div></details></section>
 <section class="sf-card"><header class="sf-head"><i class="amber">▣</i><div><h3>03 · Thu nhập</h3><p>Lương cơ bản và thưởng / hỗ trợ</p></div></header><div class="field"><label>Phí cộng thêm (VNĐ)</label><input id="extra" type="number" min="0" value="0"></div>
@@ -2687,6 +2689,32 @@ async function toggleModalOffDay(){
  const now=(offDays||[]).some(x=>x.work_date===date);
  document.getElementById('sfOffDay').checked=now;
  notify(now?'Đã đánh dấu ngày OFF.':'Đã bỏ đánh dấu ngày OFF.');
+}
+</script>
+<script>
+function renderSavedTimePresets(){
+ const wrap=$('sfSavedTimeList'),count=$('sfSavedCount');if(!wrap)return;
+ const list=getShiftPresets();if(count)count.textContent=list.length+' mẫu';
+ if(!list.length){wrap.innerHTML='<div class="sf-saved-empty">Chưa có mẫu giờ nào. Đặt tên và lưu giờ vào / giờ ra để dùng lần sau.</div>';return}
+ wrap.innerHTML=list.map((p,i)=>'<button type="button" class="sf-time-preset" onclick="applySavedTimePreset('+i+')"><button type="button" class="sf-preset-delete" aria-label="Xóa mẫu" onclick="event.stopPropagation();deleteSavedTimePreset('+i+')">×</button><strong>'+esc(p.name||('Mẫu '+(i+1)))+'</strong><span>'+(esc(p.start||'09:00'))+' – '+(esc(p.end||'17:00'))+'</span><small>'+((p.company||p.position)?esc([p.company,p.position].filter(Boolean).join(' · ')):'Giờ làm đã lưu')+'</small></button>').join('');
+}
+function saveTimePreset(){
+ const name=$('sfSavedTimeName')?.value.trim();if(!name)return notify('Hãy đặt tên cho mẫu giờ trước nhé.');
+ const start=$('start').value,end=$('end').value;if(!start||!end)return notify('Hãy nhập giờ vào và giờ ra trước khi lưu.');
+ const list=getShiftPresets();list.push({name,start,end,company:'',position:''});
+ try{localStorage.setItem('ccpro_shift_presets',JSON.stringify(list))}catch(e){return notify('Không thể lưu mẫu trên thiết bị này.')}
+ $('sfSavedTimeName').value='';renderSavedTimePresets();notify('Đã lưu mẫu giờ "'+name+'".');
+}
+function applySavedTimePreset(index){
+ const p=getShiftPresets()[Number(index)];if(!p)return;
+ $('start').value=p.start||'09:00';$('end').value=p.end||'17:00';
+ ['start','end'].forEach(id=>{const el=$(id);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+ renderSavedTimePresets();notify('Đã áp dụng '+(p.name||'mẫu giờ')+'.');
+}
+function deleteSavedTimePreset(index){
+ const list=getShiftPresets();if(!list[index])return;
+ if(!confirm('Xóa mẫu giờ "'+(list[index].name||'Mẫu giờ')+'" ?'))return;
+ list.splice(index,1);localStorage.setItem('ccpro_shift_presets',JSON.stringify(list));renderSavedTimePresets();notify('Đã xóa mẫu giờ.');
 }
 </script>
 </body></html>
