@@ -1847,7 +1847,94 @@ body.theme-neon .home-widget,body.theme-neon .home-focus-card,body.theme-neon .h
 body.theme-neon :is(.home-welcome h1,.home-welcome p,.home-metric strong,.home-metric span,.home-metric small,.home-widget h3,.home-focus-company,.home-focus-position,.home-focus-time b,.home-progress-head,.home-progress-foot,.home-week-total,.home-work-row,.home-work-row b,.home-goal-content strong,.home-goal-content small,.home-goal-foot){color:#302943!important}
 body.theme-neon .home-goal-edit input{background:#fff!important;color:#302943!important}
 
-.reminder-compact{display:block!important;padding:14px!important;border:1px solid #e9e2f3!important;border-radius:19px!important;background:linear-gradient(145deg,#fbf9ff 0%,#fff 75%)!important;box-shadow:0 5px 18px #5d47720b;margin:13px 0!important}.reminder-head{display:flex;align-items:center;gap:10px}.reminder-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:#eee8ff;color:#7959c8;font-size:22px}.reminder-heading{flex:1;min-width:0}.reminder-heading label{display:block!important;font-size:13px!important;font-weight:800!important;color:var(--ink)!important;margin:0 0 3px!important}.reminder-heading small{display:block;color:var(--muted);font-size:10px;line-height:1.35}.reminder-state{font-size:10px;font-weight:750;color:#8b70d2;background:#f0eaff;border-radius:20px;padding:6px 9px;white-space:nowrap}.reminder-state.off{color:#898397;background:#f0eef3}.reminder-compact .switch{margin:0!important;width:42px;height:25px}.reminder-compact .switch:before{width:19px;height:19px}.reminder-compact .switch:checked:before{transform:translateX(17px)}.reminder-divider{height:1px;background:#eee9f4;margin:13px 0 11px}.reminder-selected{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#898397;font-size:11px}.reminder-selected>div{display:flex;align-items:baseline;gap:3px}.reminder-selected b{font-size:25px;line-height:1;color:#7959c8;font-weight:800;letter-spacing:-.7px}.reminder-selected small{font-size:11px;color:#898397}.reminder-options{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.reminder-options::-webkit-scrollbar{display:none}.reminder-options button{flex:0 0 auto;min-width:42px;padding:8px 9px;border:1px solid #e9e2f4;border-radius:10px;background:#fff;color:#716982;font:700 11px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;cursor:pointer}.reminder-options button.active{background:#8064c8;border-color:#8064c8;color:#fff;box-shadow:0 4px 10px #8064c833}.reminder-compact #reminderPicker[style*="display: none"]{display:none!important}</style></head>
+.reminder-compact{display:block!important;padding:14px!important;border:1px solid #e9e2f3!important;border-radius:19px!important;background:linear-gradient(145deg,#fbf9ff 0%,#fff 75%)!important;box-shadow:0 5px 18px #5d47720b;margin:13px 0!important}.reminder-head{display:flex;align-items:center;gap:10px}.reminder-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:#eee8ff;color:#7959c8;font-size:22px}.reminder-heading{flex:1;min-width:0}.reminder-heading label{display:block!important;font-size:13px!important;font-weight:800!important;color:var(--ink)!important;margin:0 0 3px!important}.reminder-heading small{display:block;color:var(--muted);font-size:10px;line-height:1.35}.reminder-state{font-size:10px;font-weight:750;color:#8b70d2;background:#f0eaff;border-radius:20px;padding:6px 9px;white-space:nowrap}.reminder-state.off{color:#898397;background:#f0eef3}.reminder-compact .switch{margin:0!important;width:42px;height:25px}.reminder-compact .switch:before{width:19px;height:19px}.reminder-compact .switch:checked:before{transform:translateX(17px)}.reminder-divider{height:1px;background:#eee9f4;margin:13px 0 11px}.reminder-selected{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#898397;font-size:11px}.reminder-selected>div{display:flex;align-items:baseline;gap:3px}.reminder-selected b{font-size:25px;line-height:1;color:#7959c8;font-weight:800;letter-spacing:-.7px}.reminder-selected small{font-size:11px;color:#898397}.reminder-options{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.reminder-options::-webkit-scrollbar{display:none}.reminder-options button{flex:0 0 auto;min-width:42px;padding:8px 9px;border:1px solid #e9e2f4;border-radius:10px;background:#fff;color:#716982;font:700 11px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;cursor:pointer}.reminder-options button.active{background:#8064c8;border-color:#8064c8;color:#fff;box-shadow:0 4px 10px #8064c833}.reminder-compact #reminderPicker[style*="display: none"]{display:none!important}
+/* ADD-SHIFT FORM REDESIGN — visual-only layer; all field IDs and handlers stay intact */
+#modal .modalbox{
+  width:min(100%,640px);max-height:min(94dvh,960px);padding:0;
+  overflow:auto;border-radius:30px 30px 22px 22px;
+  background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(250,247,255,.98));
+  border:1px solid #eee7f7;box-shadow:0 24px 70px rgba(54,38,83,.2);
+  overscroll-behavior:contain;
+}
+#modal .modalhead{
+  position:sticky;top:0;z-index:4;padding:19px 20px 15px;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(18px);
+  border-bottom:1px solid #f0eaf7;
+}
+#modal .modalhead h2{margin:0;font-size:22px;font-weight:850;letter-spacing:-.5px;color:#3b3150}
+#modal .modalhead h2:before{content:"✦";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:12px;background:#eee7fb;color:#8a6bc8;font-size:17px;vertical-align:middle}
+#modal .modalhead .close{width:40px;height:40px;border-radius:14px;background:#f3eff9;color:#7962a5;font-size:24px}
+#shiftForm{display:flex;flex-direction:column;gap:10px;padding:16px 17px 22px}
+#shiftForm .shift-presets{
+  order:1;padding:13px 14px;border:1px solid #eee7f5;border-radius:19px;
+  background:linear-gradient(120deg,#f4efff,#fff5f8);box-shadow:none;
+}
+#shiftForm .shift-presets label{font-size:12px;color:#75658f;font-weight:800}
+#shiftForm .shift-presets select{border:1px solid #e8def4;border-radius:13px;padding:12px;background:#fff;color:#4b405d}
+#shiftForm .shift-presets .row input{background:#fff!important;border-color:#e8def4!important;border-radius:13px!important}
+#shiftForm .field{gap:7px;margin:0;padding:12px 13px;border:1px solid #f0eaf6;border-radius:17px;background:rgba(255,255,255,.88)}
+#shiftForm .field label{font-size:12px;font-weight:750;color:#776b8d;letter-spacing:.05px}
+#shiftForm .field input,#shiftForm .field select,#shiftForm .field textarea,
+#shiftForm .grid2 .field input,#shiftForm .grid2 .field select{
+  min-height:46px;border:1px solid #e8e1ef;border-radius:15px;padding:11px 13px;
+  background:#fff;color:#302943;box-shadow:inset 0 1px 2px rgba(54,38,83,.025);
+}
+#shiftForm .field input:focus,#shiftForm .field select:focus,#shiftForm .field textarea:focus{
+  outline:2px solid #d8c9f2;outline-offset:1px;border-color:#b8a3e4;
+}
+#shiftForm .field:has(#company){order:2}
+#shiftForm .field:has(#company):before,
+#shiftForm .field:has(#date):before{
+  display:block;width:max-content;max-width:100%;margin:0 0 3px;padding:7px 11px;
+  border-radius:11px;background:#eee7fb;color:#765bb1;font-size:12px;font-weight:850;
+  letter-spacing:.1px;
+}
+#shiftForm .field:has(#company):before{content:"01  ·  Công việc"}
+#shiftForm .field:has(#position){order:3}
+#shiftForm .grid2:has(#wage){order:4}
+#shiftForm .field:has(#date){order:5}
+#shiftForm .field:has(#date):before{content:"02  ·  Thiết lập giờ"}
+#shiftForm .grid2:has(#start){order:6;padding:12px;border:1px solid #e9e0f5;border-radius:19px;background:linear-gradient(125deg,#f1ebfc,#faf3fb)}
+#shiftForm .grid2:has(#actualCheckin){order:7}
+#shiftForm .field:has(#shiftCompleted){order:8}
+#shiftForm .field.reminder-compact{order:9;padding:14px;background:linear-gradient(120deg,#f5f0fc,#fff7fa)}
+#shiftForm .field:has(#shiftTransferType){order:10}
+#shiftForm .field:has(#shiftTransferPerson){order:11}
+#shiftForm .field:has(#notes){order:12}
+#shiftForm .field:has(#calendarSave){order:13}
+#shiftForm .notice{order:14;margin:0;border:1px solid #f1e6cc;border-radius:15px;background:#fff9ed;color:#8a7042;line-height:1.55}
+#shiftForm>.row{order:15;position:sticky;bottom:-22px;z-index:3;margin:5px -17px -22px;padding:13px 17px calc(13px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-top:1px solid #eee8f4}
+#shiftForm>.row .btn{flex:1;min-height:48px;border-radius:15px;font-size:14px;font-weight:800}
+#shiftForm>.row .btn:first-child{background:linear-gradient(120deg,#987ed5,#8064c8);box-shadow:0 7px 16px #8064c82b}
+#shiftForm>.row .btn.danger{flex:0 0 auto}
+#shiftForm .grid2{gap:9px}
+#shiftForm .reminder-head{display:flex;align-items:center;gap:10px}
+#shiftForm .reminder-heading{flex:1;min-width:0}
+#shiftForm .reminder-heading label{font-size:13px!important;color:#40364f!important}
+#shiftForm .reminder-heading small{color:#968ba5}
+#shiftForm .reminder-state{background:#eee8fb;color:#795eb8}
+#shiftForm .reminder-options button{border-radius:12px;border-color:#e9e1f2;background:#fff}
+#shiftForm .reminder-options button.active{background:#8b70d2;border-color:#8b70d2;color:#fff}
+#shiftForm .field.hidden{display:none!important}
+@media(max-width:520px){
+  #modal{padding:0;place-items:end center}
+  #modal .modalbox{width:100%;max-height:95dvh;border-radius:27px 27px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  #modal .modalhead{padding:16px 17px 13px}
+  #modal .modalhead h2{font-size:20px}
+  #shiftForm{padding:13px 13px 20px;gap:9px}
+  #shiftForm .field{padding:11px;border-radius:15px}
+  #shiftForm .grid2{gap:7px}
+  #shiftForm .grid2 .field{padding:10px 9px}
+  #shiftForm .grid2 .field label{font-size:11px}
+  #shiftForm .grid2 .field input{padding:10px 9px;font-size:14px}
+  #shiftForm>.row{margin:5px -13px -20px;padding-left:13px;padding-right:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #modal .modalbox{animation:shiftSheetIn .22s ease-out}
+  @keyframes shiftSheetIn{from{transform:translateY(12px);opacity:.8}to{transform:translateY(0);opacity:1}}
+}
+
+</style></head>
 <body>
 <noscript><div style="max-width:520px;margin:10vh auto;padding:24px;background:#fff;border:1px solid #eee;border-radius:18px;font:15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#28243a;line-height:1.6"><h2>CHẤM CÔNG PRO</h2><p>Trình duyệt đang tắt JavaScript. Hãy bật JavaScript cho trang này rồi tải lại.</p></div></noscript>
 <div id="auth" class="auth"><div class="authbox"><div class="brand"><div class="logo">✓</div><div><b>CHẤM CÔNG PRO</b><small>Quản lý ca làm thông minh</small></div></div><h1 id="authTitle">Đăng nhập</h1><p class="muted">Dữ liệu ca làm được đồng bộ theo tài khoản của bạn.</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Mật khẩu</label><input id="password" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><button class="btn" style="width:100%" id="authSubmit">Đăng nhập</button><p style="text-align:center;font-size:13px"><a href="#" id="toggleAuth">Chưa có tài khoản? Đăng ký</a></p><p id="authMsg" class="muted"></p></div></div>
