@@ -2061,7 +2061,7 @@ body.theme-neon .home-goal-edit input{background:#fff!important;color:#302943!im
 <div class="field"><label>Mức lương đã lưu</label><select id="wageSaved"><option value="">▾ Chọn mức lương đã lưu</option></select></div><div class="field"><label>Mức lương / giờ (VNĐ)</label><input id="wage" type="number" min="0" value="22000"></div></section>
 <section class="sf-card"><header class="sf-head"><i class="mint">◷</i><div><h3>02 · Thiết lập giờ</h3><p>Chọn mẫu giờ hoặc nhập thủ công</p></div></header>
 <div class="field"><label>Ngày làm việc</label><input id="date" type="date" required></div>
-<div class="sf-saved-times"><button type="button" id="sfChooseSavedShift" class="sf-choose-saved" onclick="toggleSavedShiftChoices()">▾ Chọn ca lưu sẵn</button><div id="sfSavedShiftChoices" class="sf-saved-choices" hidden><div class="sf-saved-title"><div><b>Ca đã lưu theo công việc</b><small>Chọn mẫu để điền nhanh giờ ca</small></div><span id="sfSavedCount">0 mẫu</span></div><div id="sfSavedTimeList" class="sf-saved-rail" aria-label="Các ca đã lưu theo công việc"></div></div></div>
+<div class="sf-saved-times"><button type="button" id="sfChooseSavedShift" class="sf-choose-saved" onclick="toggleSavedShiftChoices()">▾ Chọn ca có sẵn</button><div id="sfSavedShiftChoices" class="sf-saved-choices" hidden><div class="sf-saved-title"><div><b>Ca đã lưu theo công việc</b><small>Chọn mẫu để điền nhanh giờ ca</small></div><span id="sfSavedCount">0 mẫu</span></div><div id="sfSavedTimeList" class="sf-saved-rail" aria-label="Các ca đã lưu theo công việc"></div></div></div>
 <div class="sf-time"><b>GIỜ LÀM DỰ KIẾN</b><div class="grid2"><div class="field"><label>Giờ vào</label><input id="start" type="time" required></div><div class="field"><label>Giờ ra</label><input id="end" type="time" required></div></div><div class="sf-duration"><span>Tổng thời gian</span><strong id="sfHours">6.00 giờ</strong></div></div>
 <details class="sf-actual"><summary>Giờ vào / ra thực tế<small>Không bắt buộc nhập trước</small></summary><div class="grid2"><div class="field"><label>Giờ vào thực tế</label><input id="actualCheckin" type="time"></div><div class="field"><label>Giờ ra thực tế</label><input id="actualCheckout" type="time"></div></div></details></section>
 <section class="sf-card"><header class="sf-head"><i class="amber">▣</i><div><h3>03 · Thu nhập</h3><p>Lương cơ bản và thưởng / hỗ trợ</p></div></header><div class="field"><label>Phí cộng thêm (VNĐ)</label><input id="extra" type="number" min="0" value="0"></div>
@@ -2695,7 +2695,7 @@ async function toggleModalOffDay(){
 let selectedSavedTimeIndex=-1;
 function toggleSavedShiftChoices(){
  const panel=$('sfSavedShiftChoices'),button=$('sfChooseSavedShift');if(!panel||!button)return;
- const opening=panel.hidden;panel.hidden=!opening;button.textContent=(opening?'▴ Ẩn ca lưu sẵn':'▾ Chọn ca lưu sẵn');
+ const opening=panel.hidden;panel.hidden=!opening;button.textContent=(opening?'▴ Ẩn danh sách ca':'▾ Chọn ca có sẵn');
  if(opening)renderSavedTimePresets();
 }
 function renderSavedTimePresets(){
@@ -2705,11 +2705,9 @@ function renderSavedTimePresets(){
  const list=all.map((p,i)=>({...p,_index:i})).filter(p=>!company||String(p.company||'').trim().toLocaleLowerCase()===company);
  if(count)count.textContent=list.length+' mẫu';
  if(!list.length){wrap.innerHTML='<div class="sf-saved-empty">Chưa có ca lưu sẵn cho công việc này. Hãy tạo mẫu trong phần mẫu ca đã lưu ở mục Công việc.</div>';return}
- let lastCompany=null,html='';
+ let html='';
  list.forEach(p=>{
-  const group=p.company||'Chưa phân loại';
-  if(group!==lastCompany){html+='<div class="sf-saved-job-label">'+esc(group)+'</div>';lastCompany=group;}
-  html+='<button type="button" class="sf-time-preset" onclick="applySavedTimePreset('+p._index+')"><strong>'+esc(p.name||'Ca đã lưu')+'</strong><span>'+(esc(p.start||'09:00'))+' – '+(esc(p.end||'17:00'))+'</span><small>'+esc(p.position||'')+'</small></button>';
+  html+='<button type="button" class="sf-time-preset" onclick="applySavedTimePreset('+p._index+')" aria-label="'+esc(p.name||'Ca đã lưu')+' '+esc(p.start||'09:00')+' đến '+esc(p.end||'17:00')+'"><strong>'+esc(p.name||'Ca đã lưu')+'</strong><span>'+(esc(p.start||'09:00'))+' – '+(esc(p.end||'17:00'))+'</span></button>';
  });
  wrap.innerHTML=html;
 }
@@ -2720,7 +2718,7 @@ function applySavedTimePreset(index){
  if(p.wage!=null)$('wage').value=p.wage;
  if(p.company)$('company').value=p.company;
  ['start','end'].forEach(id=>{const el=$(id);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
- $('sfSavedShiftChoices').hidden=true;$('sfChooseSavedShift').textContent='▾ Chọn ca lưu sẵn';
+ $('sfSavedShiftChoices').hidden=true;$('sfChooseSavedShift').textContent='▾ Chọn ca có sẵn';
  notify('Đã áp dụng mẫu ca '+(p.name||'đã lưu')+'.');
 }
 </script>
