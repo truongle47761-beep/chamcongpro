@@ -2009,6 +2009,7 @@ body.theme-neon .home-goal-edit input{background:#fff!important;color:#302943!im
 @media(max-width:520px){#modal{padding:0;place-items:end center}#modal .modalbox{width:100%;max-height:96dvh;padding:16px 12px max(14px,env(safe-area-inset-bottom));border-radius:28px 28px 0 0}#shiftForm .sf-card{padding:14px 13px;border-radius:23px}#shiftForm .sf-head h3{font-size:17px}#shiftForm .sf-reminder-options{gap:4px}#shiftForm .sf-reminder-options button{font-size:11px;padding:10px 0}}
 
 #shiftForm .sf-picked-time{display:flex;align-items:baseline;gap:5px;margin:0 0 8px;color:#9b90a8;font-size:12px}#shiftForm .sf-picked-time b{font-size:20px;color:#70549c}#shiftForm #reminderPicker{display:block}
+#shiftForm .sf-dayoff{display:flex;align-items:center;gap:11px;padding:5px 0;color:#39323f;font-size:15px;font-weight:600}#shiftForm .sf-dayoff input{width:20px;height:20px;accent-color:#8064c8}
 </style></head>
 <body>
 <noscript><div style="max-width:520px;margin:10vh auto;padding:24px;background:#fff;border:1px solid #eee;border-radius:18px;font:15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#28243a;line-height:1.6"><h2>CHẤM CÔNG PRO</h2><p>Trình duyệt đang tắt JavaScript. Hãy bật JavaScript cho trang này rồi tải lại.</p></div></noscript>
@@ -2066,7 +2067,7 @@ body.theme-neon .home-goal-edit input{background:#fff!important;color:#302943!im
 <section class="sf-card"><header class="sf-head"><i class="pink">▤</i><div><h3>04 · Ghi chú</h3><p>Nội dung riêng cho ca làm</p></div></header><div class="field"><textarea id="notes" placeholder="Nhập ghi chú, tiền thưởng, bàn giao hoặc lưu ý..."></textarea></div></section>
 <section class="sf-card"><header class="sf-head"><i class="mint">☑</i><div><h3>05 · Trạng thái ca</h3><p>Các lựa chọn trạng thái của ca</p></div></header>
 <div class="sf-status"><label><input type="radio" name="sfStatus" value="false" checked><b>◷</b>Chưa hoàn thành</label><label><input type="radio" name="sfStatus" value="true"><b>✓</b>Hoàn thành</label></div><select id="shiftCompleted" class="sf-hidden"><option value="false">Chưa hoàn thành</option><option value="true">Đã hoàn thành</option></select>
-<hr><h4>Trạng thái bàn giao</h4><div class="sf-transfer"><label><input type="radio" name="sfTransfer" value="normal" checked> Ca bình thường</label><label><input type="radio" name="sfTransfer" value="exchange"> Chuyển giao ca</label><label><input type="radio" name="sfTransfer" value="receive"> Nhận ca từ người khác</label><label><input type="radio" name="sfTransfer" value="pass"> Pass ca</label></div><input id="shiftTransferType" type="hidden" value="normal"><div class="field hidden" id="shiftTransferPersonWrap"><label id="shiftTransferPersonLabel">Người liên quan</label><input id="shiftTransferPerson" placeholder="Nhập tên người liên quan"></div></section>
+<hr><h4>Trạng thái bàn giao</h4><div class="sf-transfer"><label><input type="radio" name="sfTransfer" value="normal" checked> Ca bình thường</label><label><input type="radio" name="sfTransfer" value="exchange"> Chuyển giao ca</label><label><input type="radio" name="sfTransfer" value="receive"> Nhận ca từ người khác</label><label><input type="radio" name="sfTransfer" value="pass"> Pass ca</label></div><input id="shiftTransferType" type="hidden" value="normal"><div class="field hidden" id="shiftTransferPersonWrap"><label id="shiftTransferPersonLabel">Người liên quan</label><input id="shiftTransferPerson" placeholder="Nhập tên người liên quan"></div><hr><label class="sf-dayoff"><input id="sfOffDay" type="checkbox" onchange="toggleModalOffDay()"> Đánh dấu ngày nghỉ</label></section>
 <section class="sf-card"><header class="sf-head"><i class="amber">♧</i><div><h3>06 · Nhắc ca trước</h3><p>Không bỏ chức năng nhắc ca cũ</p></div><input class="switch" id="reminderEnabled" type="checkbox" onchange="toggleReminderUI()"></header><div id="reminderState" class="sf-reminder-state">Đang tắt</div><label class="sf-reminder-label">NHẮC TRƯỚC BAO LÂU?</label>
 <select id="reminder" class="sf-hidden"><option value="0">Không nhắc</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="20">20 phút</option><option value="30">30 phút</option><option value="45">45 phút</option><option value="60">1 giờ</option><option value="90">90 phút</option><option value="120">2 giờ</option><option value="180">3 giờ</option></select>
 <div id="reminderPicker" class="sf-picker-wrap"><div class="sf-picked-time"><b id="reminderSelectedLabel">30</b> phút trước</div><div class="sf-reminder-options reminder-options"><button type="button" data-minutes="5" onclick="selectReminderMinutes(5)">5p</button><button type="button" data-minutes="10" onclick="selectReminderMinutes(10)">10p</button><button type="button" data-minutes="15" onclick="selectReminderMinutes(15)">15p</button><button type="button" data-minutes="30" onclick="selectReminderMinutes(30)">30p</button><button type="button" data-minutes="45" onclick="selectReminderMinutes(45)">45p</button><button type="button" data-minutes="60" onclick="selectReminderMinutes(60)">1h</button><button type="button" data-minutes="90" onclick="selectReminderMinutes(90)">90p</button><button type="button" data-minutes="120" onclick="selectReminderMinutes(120)">2h</button></div>
@@ -2674,5 +2675,18 @@ if(typeof oldSync==='function')window.syncReminderUI=function(){oldSync();docume
 document.addEventListener('click',e=>{const b=e.target.closest('.sf-reminder-options button');if(b){document.querySelectorAll('.sf-reminder-options button').forEach(x=>x.classList.toggle('active',x===b))}});
 window.addEventListener('load',update);
 })();
+</script>
+<script>
+async function toggleModalOffDay(){
+ const date=document.getElementById('date').value;
+ if(!date){document.getElementById('sfOffDay').checked=false;return notify('Hãy chọn ngày làm việc trước.')}
+ const existing=(offDays||[]).find(x=>x.work_date===date);
+ if(existing){const r=await sb.from('off_days').delete().eq('id',existing.id);if(r.error){document.getElementById('sfOffDay').checked=true;return notify(r.error.message)}}
+ else{const r=await sb.from('off_days').insert({user_id:user.id,work_date:date});if(r.error){document.getElementById('sfOffDay').checked=false;return notify(r.error.message)}}
+ await loadAll();
+ const now=(offDays||[]).some(x=>x.work_date===date);
+ document.getElementById('sfOffDay').checked=now;
+ notify(now?'Đã đánh dấu ngày OFF.':'Đã bỏ đánh dấu ngày OFF.');
+}
 </script>
 </body></html>
