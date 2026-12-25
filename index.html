@@ -2168,7 +2168,7 @@ function notify(m){alert(m)}function show(id){$(id).classList.remove('hidden');i
 async function init(){if(!sb){show('auth');$('authMsg').textContent='Chưa tải được thư viện đăng nhập. Hãy kiểm tra mạng rồi tải lại trang.';return}const {data:{session}}=await sb.auth.getSession();if(session){user=session.user;await enter()}else show('auth');sb.auth.onAuthStateChange(async(_e,s)=>{if(s&&!user){user=s.user;await enter()}else if(!s){user=null;show('auth');hide('app')}})}
 
 $('authSubmit').onclick=async()=>{if(!sb){$('authMsg').textContent='Chưa tải được thư viện đăng nhập. Hãy kiểm tra mạng rồi tải lại trang.';return}let email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6)return $('authMsg').textContent='Nhập email và mật khẩu tối thiểu 6 ký tự.';$('authSubmit').disabled=true;let r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});$('authSubmit').disabled=false;if(r.error)return $('authMsg').textContent=r.error.message;if(signup&&!r.data.session)return $('authMsg').textContent='Đã tạo tài khoản. Kiểm tra email để xác nhận, sau đó đăng nhập.';user=r.data.user;await enter()};
-async function enter(){previewPageScale(prefs.pageScale||100);hide('auth');show('app');$('userEmail').textContent=user.email||'';$('date').value=iso(new Date());$('periodDate').value=iso(new Date()).slice(0,7);await loadAll();}
+async function enter(){previewPageScale(prefs.pageScale||100);hide('auth');show('app');$('userEmail').textContent=user.email||'';$('date').value=iso(new Date());$('periodDate').value=iso(new Date()).slice(0,7);await loadAll();showLoginShiftBriefing();}
 async function loadAll(){if(!user)return;setSync('loading');let [a,b,c,d,e]=await Promise.all([sb.from('shifts').select('*').order('work_date',{ascending:false}),sb.from('templates').select('*').order('created_at'),sb.from('planned_shifts').select('*').order('work_date'),sb.from('off_days').select('*'),sb.from('shift_day_notes').select('*').order('work_date')]);if(a.error||b.error||c.error||d.error){setSync('error');notify('Chưa tải đủ dữ liệu. Hãy chạy bản cập nhật supabase/schema.sql trong SQL Editor.\\n'+(a.error?.message||b.error?.message||c.error?.message||d.error?.message));return}shifts=a.data||[];templates=b.data||[];plans=c.data||[];offDays=d.data||[];if(e.error){dayNotes=JSON.parse(localStorage.getItem('ccpro_day_notes_'+user.id)||'[]')}else{let localNotes=JSON.parse(localStorage.getItem('ccpro_day_notes_'+user.id)||'[]');if(localNotes.length){let missing=localNotes.filter(n=>!e.data?.some(x=>x.work_date===n.work_date));if(missing.length){let migrated=await sb.from('shift_day_notes').upsert(missing,{onConflict:'user_id,work_date'});if(!migrated.error)e=await sb.from('shift_day_notes').select('*').order('work_date')}}dayNotes=e.data||[];localStorage.setItem('ccpro_day_notes_'+user.id,JSON.stringify(dayNotes))}await loadFinanceData();setSync('ok');renderAll();checkIncompleteReminder();subscribeRealtime()}
 function setSync(state){let labels={loading:'◌ Đang đồng bộ',ok:'● Đã đồng bộ',error:'⚠ Lỗi đồng bộ',offline:'○ Mất kết nối'};$('syncState').textContent=labels[state]||labels.loading;if($('syncDetail'))$('syncDetail').textContent=labels[state]+' · '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
 function subscribeRealtime(){if(realtimeChannel)sb.removeChannel(realtimeChannel);let channel=sb.channel('ccpro-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'shifts',filter:'user_id=eq.'+user.id},()=>refreshRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'templates',filter:'user_id=eq.'+user.id},()=>refreshRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'planned_shifts',filter:'user_id=eq.'+user.id},()=>refreshRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'off_days',filter:'user_id=eq.'+user.id},()=>refreshRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'shift_day_notes',filter:'user_id=eq.'+user.id},()=>refreshRealtime());if(financeReady){['finance_transactions','finance_goals','finance_templates','finance_categories','finance_accounts'].forEach(table=>{channel=channel.on('postgres_changes',{event:'*',schema:'public',table,filter:'user_id=eq.'+user.id},()=>refreshRealtime())})}realtimeChannel=channel.subscribe(status=>{if(status==='SUBSCRIBED')setSync('ok');else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setSync('offline')})}
@@ -2832,6 +2832,69 @@ function closeShiftOverlapPopup(continueSaving){
  if(shiftOverlapResolver){const resolve=shiftOverlapResolver;shiftOverlapResolver=null;resolve(!!continueSaving);}
 }
 </script>
+
+<style>
+/* Login shift briefing — dùng cùng bảng màu tím pastel của giao diện CHẤM CÔNG PRO */
+#loginShiftBriefing{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:rgba(48,41,67,.42);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:loginBriefFade .22s ease}
+#loginShiftBriefing.hidden{display:none!important}
+#loginShiftBriefing .login-brief-card{width:min(440px,100%);max-height:min(82vh,680px);overflow:auto;padding:21px 18px 17px;border:1px solid #eee7f5;border-radius:25px 25px 25px 12px;background:linear-gradient(145deg,#fff 0%,#fbf8ff 100%);box-shadow:0 22px 65px #30294335;color:#302943}
+#loginShiftBriefing .login-brief-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
+#loginShiftBriefing .login-brief-head small{display:block;color:#9388a6;font-size:10px;font-weight:800;letter-spacing:1.1px}
+#loginShiftBriefing .login-brief-head h2{margin:5px 0 0;font-size:20px;letter-spacing:-.4px}
+#loginShiftBriefing .login-brief-date{flex-shrink:0;padding:7px 10px;border-radius:12px;background:#f1eaff;color:#795fc0;font-size:11px;font-weight:750}
+#loginShiftBriefing .login-brief-list{display:grid;gap:9px}
+#loginShiftBriefing .login-brief-item{--job-color:#8b70d2;position:relative;padding:12px 13px 12px 15px;border:1px solid #eee8f4;border-left:4px solid var(--job-color);border-radius:15px 15px 15px 7px;background:#fff}
+#loginShiftBriefing .login-brief-job{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+#loginShiftBriefing .login-brief-position{margin-top:3px;color:#89819b;font-size:11px}
+#loginShiftBriefing .login-brief-time{display:flex;align-items:center;gap:9px;margin-top:10px;color:#5f5475;font-size:12px}
+#loginShiftBriefing .login-brief-time strong{font-size:14px;color:#624b9b}
+#loginShiftBriefing .login-brief-time em{font-style:normal;color:#aaa1b5}
+#loginShiftBriefing .login-brief-empty{padding:23px 12px;text-align:center;border:1px solid #eee8f4;border-radius:16px;background:#faf8fd;color:#81778f;font-size:13px;line-height:1.6}
+#loginShiftBriefing .login-brief-hint{margin:14px 0 0;text-align:center;color:#a098ad;font-size:10px}
+body.theme-neon #loginShiftBriefing{background:rgba(5,8,19,.76)}
+body.theme-neon #loginShiftBriefing .login-brief-card{background:linear-gradient(145deg,#171a2b,#101321);border-color:#343951;color:#f1efff;box-shadow:0 20px 70px #0009}
+body.theme-neon #loginShiftBriefing .login-brief-head small,body.theme-neon #loginShiftBriefing .login-brief-position,body.theme-neon #loginShiftBriefing .login-brief-hint{color:#a5a9c4}
+body.theme-neon #loginShiftBriefing .login-brief-date{background:#292747;color:#c9b8ff}
+body.theme-neon #loginShiftBriefing .login-brief-item{background:#1d2032;border-color:#353951;border-left-color:var(--job-color)}
+body.theme-neon #loginShiftBriefing .login-brief-time{color:#c6c8dd}
+body.theme-neon #loginShiftBriefing .login-brief-time strong{color:#d1c1ff}
+body.theme-neon #loginShiftBriefing .login-brief-empty{background:#1d2032;border-color:#353951;color:#b3b5cb}
+@keyframes loginBriefFade{from{opacity:0}to{opacity:1}}
+@media(max-width:380px){#loginShiftBriefing{padding:13px}#loginShiftBriefing .login-brief-card{padding:18px 14px 15px}}
+</style>
+<div id="loginShiftBriefing" class="hidden" role="dialog" aria-modal="true" aria-labelledby="loginBriefTitle">
+ <div class="login-brief-card">
+  <div class="login-brief-head"><div><small>CHẤM CÔNG PRO · LỊCH HÔM NAY</small><h2 id="loginBriefTitle">Ca làm của bạn</h2></div><span class="login-brief-date" id="loginBriefDate"></span></div>
+  <div class="login-brief-list" id="loginBriefList"></div>
+  <p class="login-brief-hint">Chạm bất kỳ đâu để tiếp tục</p>
+ </div>
+</div>
+<script>
+function showLoginShiftBriefing(){
+ const overlay=document.getElementById('loginShiftBriefing'),list=document.getElementById('loginBriefList');
+ if(!overlay||!list)return;
+ const today=iso(new Date());
+ const todayShifts=(shifts||[]).filter(s=>s.work_date===today&&!isPassedShift(s)).sort((a,b)=>mins(a.start_time)-mins(b.start_time));
+ document.getElementById('loginBriefDate').textContent=new Date().toLocaleDateString('vi-VN',{day:'numeric',month:'short'});
+ if(!todayShifts.length){
+  list.innerHTML='<div class="login-brief-empty">Hôm nay bạn chưa có ca làm nào được xếp.</div>';
+ }else{
+  list.innerHTML=todayShifts.map(s=>{
+   const t=(templates||[]).find(x=>x.kind==='company'&&x.name===s.company);
+   const color=/^#[0-9a-f]{3,8}$/i.test(t?.color||'')?t.color:'#8b70d2';
+   return '<article class="login-brief-item" style="--job-color:'+color+'"><div class="login-brief-job">'+esc(s.company||'Công việc')+'</div><div class="login-brief-position">'+esc(s.position||'Ca làm việc')+'</div><div class="login-brief-time"><strong>'+esc(timeHM(s.start_time))+' – '+esc(timeHM(s.end_time))+'</strong><em>·</em><span>'+esc(fmt(dur(s)))+'</span></div></article>';
+  }).join('');
+ }
+ overlay.classList.remove('hidden');
+}
+(function(){
+ const overlay=document.getElementById('loginShiftBriefing');
+ if(!overlay)return;
+ overlay.addEventListener('pointerdown',function(){overlay.classList.add('hidden')});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.classList.contains('hidden'))overlay.classList.add('hidden')});
+})();
+</script>
+
 </body></html>
 <style>
 
