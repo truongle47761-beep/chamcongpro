@@ -2805,9 +2805,11 @@ function applySavedTimePreset(index){
 let shiftOverlapResolver=null;
 function findShiftOverlaps(payload,editingId){
  const start=mins(payload.start_time),end=mins(payload.end_time);
- if(!payload.work_date||end<=start)return [];
+ // Ca được pass cho người khác không còn thuộc lịch làm của người dùng để cảnh báo xung đột.
+ if(isPassedShift({notes:payload.notes})||!payload.work_date||end<=start)return [];
  return (shifts||[]).filter(s=>{
   if(String(s.id)===String(editingId||''))return false;
+  if(isPassedShift(s))return false;
   if(s.work_date!==payload.work_date)return false;
   const otherStart=mins(s.start_time),otherEnd=mins(s.end_time);
   return otherEnd>otherStart&&start<otherEnd&&otherStart<end;
