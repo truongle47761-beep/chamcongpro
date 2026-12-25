@@ -2890,7 +2890,7 @@ function showLoginShiftBriefing(){
 (function(){
  const overlay=document.getElementById('loginShiftBriefing');
  if(!overlay)return;
- overlay.addEventListener('pointerdown',function(){overlay.classList.add('hidden')});
+ overlay.addEventListener('pointerdown',function(e){if(e.target===overlay)overlay.classList.add('hidden')});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.classList.contains('hidden'))overlay.classList.add('hidden')});
 })();
 </script>
