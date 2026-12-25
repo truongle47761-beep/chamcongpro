@@ -2893,30 +2893,68 @@ function showLoginShiftBriefing(){
  overlay.addEventListener('pointerdown',function(){overlay.classList.add('hidden');showFloatingCatAssistant()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.classList.contains('hidden'))overlay.classList.add('hidden')});
 })();
-function saveCatPrefs(){try{localStorage.setItem('ccpro_prefs',JSON.stringify(prefs))}catch(e){}}function setCatSize(v){prefs.catSize=Math.max(40,Math.min(76,Number(v)||56));let c=document.getElementById('floatingCatAssistant');if(c){c.style.width=prefs.catSize+'px';c.style.height=prefs.catSize+'px';c.style.fontSize=Math.round(prefs.catSize*.54)+'px'}let label=document.getElementById('catSizeValue');if(label)label.textContent=prefs.catSize+' px';saveCatPrefs()}function setCatAutoTuck(v){prefs.catAutoTuck=!!v;saveCatPrefs()}function setCatTuckDelay(v){prefs.catTuckDelay=Number(v)||3;saveCatPrefs()}
+function saveCatPrefs(){try{localStorage.setItem('ccpro_prefs',JSON.stringify(prefs))}catch(e){}}
+function setCatSize(v){prefs.catSize=Math.max(40,Math.min(76,Number(v)||56));let c=document.getElementById('floatingCatAssistant');if(c){c.style.width=prefs.catSize+'px';c.style.height=prefs.catSize+'px';c.style.fontSize=Math.round(prefs.catSize*.54)+'px'}let label=document.getElementById('catSizeValue');if(label)label.textContent=prefs.catSize+' px';saveCatPrefs()}
+function setCatAutoTuck(v){prefs.catAutoTuck=!!v;saveCatPrefs();let c=document.getElementById('floatingCatAssistant');if(c){if(prefs.catAutoTuck)c._scheduleCatTuck?.();else{clearTimeout(c._tuckTimer);c.style.transform=''}}}
+function setCatTuckDelay(v){prefs.catTuckDelay=[3,5,10].includes(Number(v))?Number(v):3;saveCatPrefs();document.getElementById('floatingCatAssistant')?._scheduleCatTuck?.()}
+function catTodayData(){
+ const today=iso(new Date()),now=new Date(),minute=now.getHours()*60+now.getMinutes();
+ const todayList=(shifts||[]).filter(s=>s.work_date===today&&!isPassedShift(s)).sort((a,b)=>mins(a.start_time)-mins(b.start_time));
+ const active=todayList.filter(s=>s.actual_checkin&&!s.actual_checkout);
+ const forgotten=active.filter(s=>minute>mins(s.end_time));
+ const unfinished=todayList.filter(s=>!s.completed&&!s.actual_checkout&&minute>=mins(s.end_time));
+ const upcoming=todayList.filter(s=>!s.completed&&!s.actual_checkin&&mins(s.start_time)>minute);
+ const overlaps=[];
+ for(let i=0;i<todayList.length;i++)for(let j=i+1;j<todayList.length;j++){
+  const a=todayList[i],b=todayList[j],as=mins(a.start_time),ae=mins(a.end_time),bs=mins(b.start_time),be=mins(b.end_time);
+  if(Math.max(as,bs)<Math.min(ae,be))overlaps.push([a,b]);
+ }
+ const completed=todayList.filter(s=>s.completed);
+ const totalHours=completed.reduce((n,s)=>n+dur(s),0);
+ const totalPay=completed.reduce((n,s)=>n+shiftPay(s),0);
+ return {today,minute,todayList,active,forgotten,unfinished,upcoming,overlaps,completed,totalHours,totalPay};
+}
+function catOpenShift(id){let p=document.getElementById('floatingCatPanel');if(p)p.style.display='none';openShiftDetails(id)}
+function renderCatAssistant(){
+ const panel=document.getElementById('floatingCatPanel');if(!panel)return;
+ const d=catTodayData(),nowLabel=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+ const escText=v=>esc(String(v??''));
+ const shiftButton=s=>'<button type="button" class="cat-action" data-shift-id="'+escText(s.id)+'"><span><b>'+escText(s.company||'Ca làm việc')+'</b><small>'+escText(s.position||'')+' · '+timeHM(s.start_time)+'–'+timeHM(s.end_time)+'</small></span><i>›</i></button>';
+ let alerts='';
+ if(d.overlaps.length)alerts+='<section class="cat-alert danger"><b>⚠️ Có ca bị trùng giờ</b><p>'+d.overlaps.map(pair=>escText(pair[0].company)+' và '+escText(pair[1].company)).join('<br>')+'</p>'+shiftButton(d.overlaps[0][0])+'</section>';
+ if(d.forgotten.length)alerts+='<section class="cat-alert danger"><b>⏰ Có vẻ bạn chưa chấm giờ ra</b><p>'+d.forgotten.length+' ca đã qua giờ kết thúc nhưng vẫn chưa có giờ check-out.</p>'+d.forgotten.map(shiftButton).join('')+'</section>';
+ else if(d.unfinished.length)alerts+='<section class="cat-alert warn"><b>🐾 Nhắc hoàn thành ca</b><p>'+d.unfinished.length+' ca đã đến giờ kết thúc. Kiểm tra lại trước khi đánh dấu hoàn thành nhé.</p>'+d.unfinished.map(shiftButton).join('')+'</section>';
+ let status='';
+ if(d.active.length)status='<section class="cat-section"><b>🟢 Đang trong ca</b>'+d.active.map(shiftButton).join('')+'</section>';
+ if(d.upcoming.length)status+='<section class="cat-section"><b>🌤️ Ca sắp tới</b>'+d.upcoming.map(shiftButton).join('')+'</section>';
+ if(!d.todayList.length)status+='<section class="cat-empty">Hôm nay chưa có ca làm. Bạn có thể nghỉ ngơi hoặc thêm ca mới ở Trang chủ nhé.</section>';
+ let summary='<section class="cat-summary"><div><small>Ca hoàn thành</small><b>'+d.completed.length+'/'+d.todayList.length+'</b></div><div><small>Giờ đã hoàn thành</small><b>'+fmt(d.totalHours)+'</b></div><div><small>Thu nhập đã hoàn thành</small><b>'+money(d.totalPay)+'</b></div></section>';
+ let endOfDay=d.todayList.length&&d.minute>=Math.max(...d.todayList.map(s=>mins(s.end_time)))?'<section class="cat-section cat-day-end"><b>🌙 Tổng kết hôm nay</b><p>Bạn đã hoàn thành '+d.completed.length+'/'+d.todayList.length+' ca, ghi nhận '+fmt(d.totalHours)+' và '+money(d.totalPay)+' từ các ca đã hoàn thành.</p></section>':'';
+ panel.innerHTML='<div class="cat-head"><div><small>TRỢ LÝ ĐỒNG HÀNH · '+nowLabel+'</small><b>🐱 Mèo có thể giúp gì?</b></div><button type="button" id="floatingCatClose" aria-label="Đóng">×</button></div>'+alerts+status+endOfDay+summary+'<div class="cat-footer"><button type="button" data-cat-action="home">Trang chủ</button><button type="button" data-cat-action="settings">Cài đặt</button><button type="button" data-cat-action="refresh">Làm mới</button></div>';
+}
 function showFloatingCatAssistant(){
  let cat=document.getElementById('floatingCatAssistant');
  if(!cat){
   cat=document.createElement('button');cat.id='floatingCatAssistant';cat.type='button';cat.textContent='🐱';cat.setAttribute('aria-label','Mở trợ lý mèo');
-  cat.style.cssText='position:fixed;z-index:6000;width:'+(prefs.catSize||56)+'px;height:'+(prefs.catSize||56)+'px;border:2px solid white;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff4d8,#ffc36c 48%,#ed8b36);box-shadow:0 7px 24px #4a2d5b55,0 0 0 4px #f7d9b866;font-size:'+Math.round((prefs.catSize||56)*.54)+'px;display:grid;place-items:center;touch-action:none;user-select:none;transition:left .25s,top .25s,transform .25s;cursor:grab';
+  cat.style.cssText='position:fixed;z-index:6000;width:'+(prefs.catSize||56)+'px;height:'+(prefs.catSize||56)+'px;border:2px solid white;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff4d8,#ffc36c 48%,#ed8b36);box-shadow:0 7px 24px #4a2d5b55,0 0 0 4px #f7d9b866;font-size:'+Math.round((prefs.catSize||56)*.54)+'px;display:grid;place-items:center;touch-action:none;user-select:none;transition:left .22s,top .22s,transform .22s;cursor:grab';
   document.body.appendChild(cat);
-  let panel=document.createElement('div');panel.id='floatingCatPanel';panel.style.cssText='display:none;position:fixed;z-index:6001;right:14px;bottom:90px;width:min(320px,calc(100vw - 28px));padding:16px;border:1px solid #e9def8;border-radius:20px;background:#fff;color:#302943;box-shadow:0 16px 45px #30294340;font:14px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif';
-  panel.innerHTML='<button type="button" id="floatingCatClose" style="float:right;border:0;background:none;font-size:20px">×</button><b>🐾 Mèo trợ lý</b><p id="floatingCatText" style="font-size:12px;color:#827891;line-height:1.5"></p><button type="button" id="floatingCatHome" style="border:0;border-radius:10px;padding:9px 12px;background:#eee7fb;color:#644ca1;font-weight:700">Về trang chủ</button><button type="button" id="floatingCatSettings" style="margin-left:6px;border:0;border-radius:10px;padding:9px 12px;background:#eee7fb;color:#644ca1;font-weight:700">Cài đặt</button>';
+  let panel=document.createElement('div');panel.id='floatingCatPanel';panel.style.cssText='display:none;position:fixed;z-index:6001;right:14px;bottom:88px;width:min(360px,calc(100vw - 28px));max-height:min(72vh,620px);overflow:auto;padding:15px;border:1px solid #e9def8;border-radius:22px;background:linear-gradient(155deg,#fff,#fbf8ff);color:#302943;box-shadow:0 16px 45px #30294340;font:14px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif';
+  panel.innerHTML='<style>#floatingCatPanel .cat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#floatingCatPanel .cat-head small{display:block;font-size:9px;letter-spacing:1px;color:#9587a8;font-weight:800;margin-bottom:4px}#floatingCatPanel .cat-head b{font-size:16px}#floatingCatPanel .cat-head button{border:0;background:#f1ebfa;border-radius:50%;width:30px;height:30px;font-size:20px;color:#675582}#floatingCatPanel .cat-alert,#floatingCatPanel .cat-section,#floatingCatPanel .cat-summary,#floatingCatPanel .cat-empty{padding:11px;margin:9px 0;border-radius:15px;background:#f7f3fc}#floatingCatPanel .cat-alert.danger{background:#fff0f0;color:#9e454d}#floatingCatPanel .cat-alert.warn{background:#fff7e8;color:#8a641e}#floatingCatPanel p{font-size:12px;line-height:1.5;margin:5px 0;color:#756b82}#floatingCatPanel .cat-action{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;margin-top:7px;padding:9px 10px;border:1px solid #eee7f5;border-radius:12px;background:#fff;color:#40364f}#floatingCatPanel .cat-action b,#floatingCatPanel .cat-action small{display:block}#floatingCatPanel .cat-action small{font-size:11px;color:#8a8196;margin-top:3px}#floatingCatPanel .cat-action i{font-style:normal;font-size:20px;color:#9b83df}#floatingCatPanel .cat-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;background:#f1ebfa}#floatingCatPanel .cat-summary small{display:block;font-size:10px;color:#81758f;line-height:1.3}#floatingCatPanel .cat-summary b{display:block;margin-top:5px;font-size:12px;color:#5e4a89}#floatingCatPanel .cat-footer{display:flex;gap:6px;margin-top:11px}#floatingCatPanel .cat-footer button{flex:1;border:0;border-radius:11px;padding:10px 5px;background:#eee7fb;color:#644ca1;font-size:12px;font-weight:750}#floatingCatPanel .cat-day-end{background:#eef8f1}</style>';
   document.body.appendChild(panel);
-  document.getElementById('floatingCatClose').onclick=()=>{panel.style.display='none';scheduleCatTuck()};
-  document.getElementById('floatingCatHome').onclick=()=>{setTab('home');panel.style.display='none';scheduleCatTuck()};
-  document.getElementById('floatingCatSettings').onclick=()=>{setTab('settings');panel.style.display='none';scheduleCatTuck()};
+  panel.addEventListener('click',e=>{let shift=e.target.closest('[data-shift-id]');if(shift){catOpenShift(shift.dataset.shiftId);return}let action=e.target.closest('[data-cat-action]')?.dataset.catAction;if(action==='home'||action==='settings'){panel.style.display='none';setTab(action)}else if(action==='refresh')renderCatAssistant()});
   let timer=null,drag=null;
-  function tuck(){if(panel.style.display==='block')return;let r=cat.getBoundingClientRect(),side=r.left+28<innerWidth/2?'left':'right';cat.style.transform=side==='left'?'translateX(-43px)':'translateX(43px)'}
-  function scheduleCatTuck(){clearTimeout(timer);cat.style.transform='';let delay=Number(prefs.catTuckDelay)||3;if(prefs.catAutoTuck!==false)timer=setTimeout(tuck,delay*1000)}
-  cat.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,left:parseFloat(cat.style.left)||innerWidth-72,top:parseFloat(cat.style.top)||innerHeight-130,moved:false};cat.setPointerCapture(e.pointerId);scheduleCatTuck()});
-  cat.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;if(drag.moved){cat.style.left=Math.max(4,Math.min(innerWidth-60,drag.left+dx))+'px';cat.style.top=Math.max(70,Math.min(innerHeight-70,drag.top+dy))+'px'}});
-  cat.addEventListener('pointerup',()=>{if(!drag)return;let moved=drag.moved;drag=null;if(moved){let r=cat.getBoundingClientRect();cat.style.left=Math.max(4,Math.min(innerWidth-60,r.left))+'px';cat.style.top=Math.max(70,Math.min(innerHeight-70,r.top))+'px';try{localStorage.setItem('ccpro_cat_pos_'+(user?.id||'guest'),JSON.stringify({left:parseFloat(cat.style.left),top:parseFloat(cat.style.top)}))}catch(e){}scheduleCatTuck()}else{let today=iso(new Date()),list=(shifts||[]).filter(x=>x.work_date===today&&!isPassedShift(x));document.getElementById('floatingCatText').textContent=list.length?'Hôm nay bạn có '+list.length+' ca làm. '+list.map(x=>x.company+' '+timeHM(x.start_time)+'–'+timeHM(x.end_time)).join(' · '):'Hôm nay bạn chưa có ca làm nào. Chúc bạn một ngày vui vẻ nhé!';panel.style.display='block';cat.style.transform='';clearTimeout(timer)}});
+  function tuck(){if(panel.style.display==='block')return;let r=cat.getBoundingClientRect(),side=r.left+r.width/2<innerWidth/2?'left':'right';cat.style.transform=side==='left'?'translateX(-48%)':'translateX(48%)'}
+  function scheduleCatTuck(){clearTimeout(timer);cat.style.transform='';if(prefs.catAutoTuck!==false)timer=setTimeout(tuck,(Number(prefs.catTuckDelay)||3)*1000)}
+  cat.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;drag={x:e.clientX,y:e.clientY,left:cat.offsetLeft,top:cat.offsetTop,moved:false};cat.setPointerCapture(e.pointerId);clearTimeout(timer);cat.style.transform='';});
+  cat.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;if(drag.moved){cat.style.left=Math.max(4,Math.min(innerWidth-cat.offsetWidth-4,drag.left+dx))+'px';cat.style.top=Math.max(64,Math.min(innerHeight-cat.offsetHeight-64,drag.top+dy))+'px'}});
+  cat.addEventListener('pointerup',()=>{if(!drag)return;let moved=drag.moved;drag=null;if(moved){let left=Math.max(4,Math.min(innerWidth-cat.offsetWidth-4,cat.offsetLeft)),top=Math.max(64,Math.min(innerHeight-cat.offsetHeight-64,cat.offsetTop));cat.style.left=left+'px';cat.style.top=top+'px';try{localStorage.setItem('ccpro_cat_pos_'+(user?.id||'guest'),JSON.stringify({left,top}))}catch(e){}scheduleCatTuck()}else{renderCatAssistant();panel.style.display='block';cat.style.transform='';clearTimeout(timer)}});
+  cat.addEventListener('pointercancel',()=>{drag=null;scheduleCatTuck()});
   let saved=null;try{saved=JSON.parse(localStorage.getItem('ccpro_cat_pos_'+(user?.id||'guest'))||'null')}catch(e){}
-  cat.style.left=(saved?.left??(innerWidth-72))+'px';cat.style.top=(saved?.top??(innerHeight-130))+'px';
-  window.addEventListener('resize',()=>{cat.style.left=Math.min(innerWidth-60,parseFloat(cat.style.left)||innerWidth-72)+'px';cat.style.top=Math.min(innerHeight-70,parseFloat(cat.style.top)||innerHeight-130)+'px'});
-  cat._scheduleCatTuck=scheduleCatTuck;
- }else{cat.style.display='grid';cat.style.transform=''}
+  cat.style.left=Math.max(4,Math.min(innerWidth-(prefs.catSize||56)-4,saved?.left??(innerWidth-(prefs.catSize||56)-18)))+'px';
+  cat.style.top=Math.max(64,Math.min(innerHeight-(prefs.catSize||56)-64,saved?.top??(innerHeight-(prefs.catSize||56)-105)))+'px';
+  window.addEventListener('resize',()=>{cat.style.left=Math.max(4,Math.min(innerWidth-cat.offsetWidth-4,cat.offsetLeft))+'px';cat.style.top=Math.max(64,Math.min(innerHeight-cat.offsetHeight-64,cat.offsetTop))+'px'});
+  cat._scheduleCatTuck=scheduleCatTuck;cat._tuckTimer=()=>timer;
+ }else{cat.style.display='grid';cat.style.width=(prefs.catSize||56)+'px';cat.style.height=(prefs.catSize||56)+'px';cat.style.fontSize=Math.round((prefs.catSize||56)*.54)+'px';cat.style.transform=''}
  cat._scheduleCatTuck?.();
 }
 
