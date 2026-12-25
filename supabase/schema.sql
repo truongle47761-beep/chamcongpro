@@ -113,3 +113,33 @@ begin
   alter publication supabase_realtime add table public.shift_day_notes;
  end if;
 end $$;
+
+
+-- Synced saved shift/time presets (per signed-in account)
+create table if not exists public.shift_presets (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ name text not null,
+ company text not null default '',
+ position text not null default '',
+ start_time time not null,
+ end_time time not null,
+ hourly_wage numeric(12,2) not null default 0,
+ extra_pay numeric(12,2) not null default 0,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ constraint shift_presets_nonnegative_pay check (hourly_wage >= 0 and extra_pay >= 0)
+);
+create index if not exists shift_presets_user_created_idx on public.shift_presets(user_id, created_at);
+create unique index if not exists shift_presets_identity_idx on public.shift_presets(user_id, name, company, position, start_time, end_time);
+alter table public.shift_presets enable row level security;
+drop policy if exists "Users manage own shift presets" on public.shift_presets;
+create policy "Users manage own shift presets" on public.shift_presets for all to authenticated
+ using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select,insert,update,delete on public.shift_presets to authenticated;
+do $$
+begin
+ if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='shift_presets') then
+  alter publication supabase_realtime add table public.shift_presets;
+ end if;
+end $$;
