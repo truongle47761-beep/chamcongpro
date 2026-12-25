@@ -2703,7 +2703,7 @@ function selectReminderMinutes(value){$('reminder').value=String(value);$('remin
 function applySavedWage(){const sel=$('wageSaved'),wage=$('wage');if(!sel||!wage)return;const opt=sel.options[sel.selectedIndex];if(!opt||sel.selectedIndex<1)return;const raw=opt.getAttribute('data-amount')??opt.value;const amount=Number(String(raw).replace(/[^0-9.-]/g,''));if(raw===''||!Number.isFinite(amount)||amount<0){notify('Mức lương mẫu không hợp lệ. Hãy kiểm tra lại Mẫu lưu.');sel.selectedIndex=0;return}wage.value=String(amount);wage.setAttribute('value',String(amount));wage.dispatchEvent(new Event('input',{bubbles:true}));wage.dispatchEvent(new Event('change',{bubbles:true}));wage.dispatchEvent(new Event('blur',{bubbles:true}));}
 $('companySaved').onchange=()=>{if($('companySaved').value)$('company').value=$('companySaved').value};$('positionSaved').onchange=()=>{if($('positionSaved').value)$('position').value=$('positionSaved').value};$('wageSaved').onchange=function(){const opt=this.options[this.selectedIndex];if(!opt||this.selectedIndex===0)return;const raw=opt.getAttribute('data-amount')||opt.value;const amount=parseInt(String(raw).replace(/[^0-9]/g,''),10);if(!Number.isFinite(amount)){notify('Không đọc được số tiền của mẫu lương đã lưu.');return}const input=$('wage');input.value=amount;input.defaultValue=amount;input.setAttribute('value',String(amount));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));};
 function closeModal(){hide('modal')}function editShift(id){openShift(shifts.find(s=>s.id===id))}
-$('shiftForm').onsubmit=async e=>{e.preventDefault();let id=$('shiftId').value,payload={user_id:user.id,work_date:$('date').value,company:$('company').value.trim(),position:$('position').value.trim(),start_time:$('start').value,end_time:$('end').value,actual_checkin:$('actualCheckin').value||null,actual_checkout:$('actualCheckout').value||null,completed:$('shiftCompleted').value==='true',hourly_wage:Number($('wage').value||0),extra_pay:Number($('extra').value||0),reminder_minutes:Number($('reminder').value),notes:writeShiftMeta($('shiftTransferType').value,$('shiftTransferPerson').value.trim(),$('notes').value)};if($('shiftTransferType').value!=='normal'&&!$('shiftTransferPerson').value.trim())return notify('Bạn hãy nhập tên người liên quan đến ca.');if(mins(payload.end_time)<=mins(payload.start_time))return notify('Giờ ra phải sau giờ vào. Ca qua đêm hiện chưa hỗ trợ.');let saveToCalendar=$('calendarSave').value==='iphone';let r=id?await sb.from('shifts').update(payload).eq('id',id):await sb.from('shifts').insert(payload);if(r.error)return notify(r.error.message);let company=payload.company; if(company&&!templates.some(t=>t.kind==='company'&&t.name===company))await sb.from('templates').insert({user_id:user.id,kind:'company',name:company,color:'#9b83df'});if(saveToCalendar)downloadICS(payload);closeModal();await loadAll();notify('Đã lưu ca làm!')};
+$('shiftForm').onsubmit=async e=>{e.preventDefault();let id=$('shiftId').value,payload={user_id:user.id,work_date:$('date').value,company:$('company').value.trim(),position:$('position').value.trim(),start_time:$('start').value,end_time:$('end').value,actual_checkin:$('actualCheckin').value||null,actual_checkout:$('actualCheckout').value||null,completed:$('shiftCompleted').value==='true',hourly_wage:Number($('wage').value||0),extra_pay:Number($('extra').value||0),reminder_minutes:Number($('reminder').value),notes:writeShiftMeta($('shiftTransferType').value,$('shiftTransferPerson').value.trim(),$('notes').value)};if($('shiftTransferType').value!=='normal'&&!$('shiftTransferPerson').value.trim())return notify('Bạn hãy nhập tên người liên quan đến ca.');if(mins(payload.end_time)<=mins(payload.start_time))return notify('Giờ ra phải sau giờ vào. Ca qua đêm hiện chưa hỗ trợ.');const overlaps=findShiftOverlaps(payload,id);if(overlaps.length){const proceed=await showShiftOverlapPopup(payload,overlaps);if(!proceed)return;}let saveToCalendar=$('calendarSave').value==='iphone';let r=id?await sb.from('shifts').update(payload).eq('id',id):await sb.from('shifts').insert(payload);if(r.error)return notify(r.error.message);let company=payload.company; if(company&&!templates.some(t=>t.kind==='company'&&t.name===company))await sb.from('templates').insert({user_id:user.id,kind:'company',name:company,color:'#9b83df'});if(saveToCalendar)downloadICS(payload);closeModal();await loadAll();notify('Đã lưu ca làm!')};
 async function checkTime(id,col){let s=shifts.find(x=>x.id===id),time=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false});if(s[col]&&!confirm('Đã có giờ '+(col==='actual_checkin'?'check-in':'check-out')+' là '+s[col]+'. Ghi đè bằng '+time+'?'))return;let r=await sb.from('shifts').update({[col]:time}).eq('id',id);if(r.error)return notify(r.error.message);await loadAll()}
 async function setShiftStatus(id,completed){let s=shifts.find(x=>x.id===id);if(!s)return;if(isPassedShift(s))return notify('Ca đã pass không cần xác nhận hoàn thành.');if(!!s.completed===completed)return;let msg=completed?'Đánh dấu ca này là đã hoàn thành?':'Chuyển ca này về trạng thái chưa hoàn thành?';if(!confirm(msg))return;let r=await sb.from('shifts').update({completed}).eq('id',id);if(r.error)return notify(r.error.message);await loadAll()}
 async function removeShift(id){if(!confirm('Bạn chắc chắn muốn xóa riêng ca làm này? Không thể hoàn tác.'))return;let r=await sb.from('shifts').delete().eq('id',id);if(r.error)return notify(r.error.message);closeModal();await loadAll()}
@@ -2786,6 +2786,50 @@ function applySavedTimePreset(index){
  notify('Đã áp dụng mẫu ca '+(p.name||'đã lưu')+'.');
 }
 </script>
+
+<div id="shiftOverlapPopup" class="overlap-popup hidden" role="dialog" aria-modal="true" aria-labelledby="overlapTitle">
+ <div class="overlap-popup-card">
+  <div class="overlap-popup-icon">⚠</div>
+  <h2 id="overlapTitle">CẢNH BÁO TRÙNG CA</h2>
+  <p class="overlap-popup-lead">Ca làm việc bạn đang nhập bị trùng thời gian với lịch đã có.</p>
+  <div class="overlap-popup-range" id="overlapNewShift"></div>
+  <div class="overlap-popup-list" id="overlapExistingList"></div>
+  <p class="overlap-popup-hint">Bạn có thể quay lại chỉnh sửa hoặc vẫn lưu ca này nếu đây là chủ ý của bạn.</p>
+  <div class="overlap-popup-actions">
+   <button type="button" class="overlap-btn secondary" onclick="closeShiftOverlapPopup(false)">Quay lại chỉnh sửa</button>
+   <button type="button" class="overlap-btn primary" onclick="closeShiftOverlapPopup(true)">Vẫn lưu ca</button>
+  </div>
+ </div>
+</div>
+<script>
+let shiftOverlapResolver=null;
+function findShiftOverlaps(payload,editingId){
+ const start=mins(payload.start_time),end=mins(payload.end_time);
+ if(!payload.work_date||end<=start)return [];
+ return (shifts||[]).filter(s=>{
+  if(String(s.id)===String(editingId||''))return false;
+  if(s.work_date!==payload.work_date)return false;
+  const otherStart=mins(s.start_time),otherEnd=mins(s.end_time);
+  return otherEnd>otherStart&&start<otherEnd&&otherStart<end;
+ }).map(s=>({shift:s,start:Math.max(start,mins(s.start_time)),end:Math.min(end,mins(s.end_time))}));
+}
+function showShiftOverlapPopup(payload,overlaps){
+ const popup=document.getElementById('shiftOverlapPopup');
+ const title=(payload.company||'Công việc mới')+(payload.position?' · '+payload.position:'');
+ document.getElementById('overlapNewShift').innerHTML='<b>Ca đang nhập</b><strong>'+esc(title)+'</strong><span>'+esc(dateVN(payload.work_date))+' · '+esc(timeHM(payload.start_time))+' – '+esc(timeHM(payload.end_time))+'</span>';
+ document.getElementById('overlapExistingList').innerHTML=overlaps.map(o=>{
+  const s=o.shift,label=(s.company||'Công việc')+(s.position?' · '+s.position:'');
+  return '<div class="overlap-existing-item"><b>'+esc(label)+'</b><span>'+esc(timeHM(s.start_time))+' – '+esc(timeHM(s.end_time))+'</span><small>Trùng '+esc(String(Math.floor((o.end-o.start)/60))+' giờ'+((o.end-o.start)%60?' '+((o.end-o.start)%60)+' phút':''))+' · '+esc(timeHM(String(Math.floor(o.start/60)).padStart(2,'0')+':'+String(o.start%60).padStart(2,'0')))+' – '+esc(timeHM(String(Math.floor(o.end/60)).padStart(2,'0')+':'+String(o.end%60).padStart(2,'0')) )+'</small></div>';
+ }).join('');
+ popup.classList.remove('hidden');
+ return new Promise(resolve=>{shiftOverlapResolver=resolve;});
+}
+function closeShiftOverlapPopup(continueSaving){
+ const popup=document.getElementById('shiftOverlapPopup');
+ popup.classList.add('hidden');
+ if(shiftOverlapResolver){const resolve=shiftOverlapResolver;shiftOverlapResolver=null;resolve(!!continueSaving);}
+}
+</script>
 </body></html>
 <style>
 
@@ -2794,4 +2838,22 @@ function applySavedTimePreset(index){
 #shiftForm .sf-transfer-select select{width:100%;min-height:46px;padding:11px 42px 11px 15px;border:1px solid #e3d9ef;border-radius:15px;background:linear-gradient(120deg,#f7f3fc,#fff);color:#55466f;font-size:14px;font-weight:700;appearance:auto}
 #shiftForm .sf-transfer-select select:focus{outline:2px solid #c8b6e8;outline-offset:1px}
 
+
+/* Popup cảnh báo trùng ca — chỉ bổ sung, không thay đổi giao diện lịch hiện tại */
+.overlap-popup{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px;background:rgba(35,27,50,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.overlap-popup.hidden{display:none!important}
+.overlap-popup-card{width:min(440px,100%);max-height:90vh;overflow:auto;padding:24px 20px 20px;border:1px solid #f0d9dc;border-radius:25px;background:linear-gradient(155deg,#fff 0%,#fff9fa 100%);box-shadow:0 22px 65px #21152d40;text-align:center;color:#302943}
+.overlap-popup-icon{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:19px;background:#fff0e8;color:#d66a45;font-size:27px}
+.overlap-popup-card h2{margin:0 0 9px;color:#bd5266;font-size:19px;font-weight:850;letter-spacing:.25px}
+.overlap-popup-lead{margin:0 auto 15px;max-width:330px;color:#746b7f;font-size:13px;line-height:1.55}
+.overlap-popup-range{display:grid;gap:4px;padding:13px;margin-bottom:10px;border:1px solid #f0dfe4;border-radius:15px;background:#fff}
+.overlap-popup-range b{font-size:11px;color:#918697}.overlap-popup-range strong{font-size:15px;color:#302943}.overlap-popup-range span{font-size:12px;color:#8b8193}
+.overlap-popup-list{display:grid;gap:8px;text-align:left}
+.overlap-existing-item{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:12px;border-radius:14px;background:#fff1f2;border:1px solid #f7dfe3}
+.overlap-existing-item b{font-size:12px;color:#594252;overflow-wrap:anywhere}.overlap-existing-item span{font-size:12px;font-weight:800;color:#b84f65;white-space:nowrap}.overlap-existing-item small{grid-column:1/-1;color:#a35e6c;font-size:11px}
+.overlap-popup-hint{margin:13px 2px;color:#898092;font-size:11px;line-height:1.5}
+.overlap-popup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.overlap-btn{min-height:44px;padding:10px 9px;border-radius:13px;font-size:12px;font-weight:750}
+.overlap-btn.secondary{background:#f1edf5;color:#70677e}.overlap-btn.primary{background:linear-gradient(135deg,#d77b82,#bc526a);color:white;box-shadow:0 5px 14px #c65c7030}
+@media(max-width:380px){.overlap-popup-card{padding:20px 15px 16px}.overlap-popup-actions{grid-template-columns:1fr}.overlap-btn{min-height:42px}}
 </style>
