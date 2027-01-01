@@ -2106,7 +2106,7 @@ html,body,#app{ -webkit-text-size-adjust:100%!important; text-size-adjust:100%!i
 <section class="home-widget home-goal-widget"><div class="home-widget-head"><div><small>MONTHLY TARGET</small><h3>🎯 Mục tiêu tháng</h3></div><span id="homeGoalMonth" class="home-chip"></span></div><div class="home-goal-content"><div><strong id="homeGoalCurrent">0đ</strong><small id="homeGoalCaption">Thu nhập từ các ca đã hoàn thành</small></div><div class="home-goal-edit"><input id="homeGoalInput" type="number" min="0" inputmode="numeric" placeholder="Mục tiêu (VNĐ)"><button class="btn small" onclick="saveHomeGoal()">Lưu mục tiêu</button></div></div><div class="home-goal-track"><i id="homeGoalBar"></i></div><div class="home-goal-foot"><span id="homeGoalProgress">Chưa đặt mục tiêu</span><b id="homeGoalRemaining"></b></div></section>
 </section>
 <section id="calendarPage" class="hidden"><div class="sectionhead"><h2>Lịch làm việc</h2><button class="btn light small" id="calendarOffBtn" onclick="toggleOffDay()">＋ Đánh dấu OFF</button></div><div class="panel"><div class="calhead"><button class="btn light small" onclick="moveMonth(-1)">‹</button><b id="monthTitle"></b><button class="btn light small" onclick="moveMonth(1)">›</button></div><div class="calgrid" id="calendar"></div><div class="row muted" id="legend" style="font-size:11px;margin-top:14px"></div></div><div class="calendar-add-row"><button class="btn" onclick="openShift()">＋ Thêm ca</button></div><div class="sectionhead"><h2 id="selectedTitle">Ca trong ngày</h2></div><div id="selectedList"></div></section>
-<section id="statsPage" class="hidden"><div class="sectionhead"><h2>Thống kê & thu nhập</h2><button type="button" class="btn small pdf-open-btn" onclick="openExportModal();return false" ontouchend="openExportModal();return false">Xuất PDF</button></div><div class="panel"><div class="filters stats-filters"><select id="period" onchange="changeStatsPeriod()" aria-label="Lọc thời gian"><option value="month">Tháng</option><option value="year">Năm</option><option value="week">Tuần</option><option value="all">Tất cả</option></select><input id="periodDate" type="month" onchange="renderStats()" aria-label="Chọn thời gian"><select id="companyFilter" onchange="renderStats()" aria-label="Lọc theo công ty"><option value="">🏢 Tất cả công ty</option></select><select id="positionFilter" onchange="renderStats()" aria-label="Lọc theo vị trí"><option value="">💼 Tất cả vị trí</option></select><input id="search" placeholder="🔎 Tìm công ty hoặc vị trí..." oninput="renderStats()" aria-label="Tìm công ty hoặc vị trí"></div><p id="periodHint" class="filter-hint">✨ Có thể kết hợp lọc công ty, vị trí và tìm kiếm nhanh.</p><p id="statsTotal" class="total"></p><h3 style="margin:20px 0 10px;font-size:15px">Tổng hợp theo công việc</h3><div class="tablewrap"><table style="min-width:1320px"><thead><tr><th>Công ty / nơi làm việc</th><th>Vị trí</th><th>Tổng số ca</th><th>Tổng số giờ được xếp</th><th>Số giờ hoàn thành</th><th>Số giờ chưa hoàn thành</th><th>Số giờ pass ca</th><th>Số giờ nhận ca</th><th>Số giờ hoán đổi ca</th><th>Lương theo số giờ được xếp</th><th>Phí cộng thêm</th><th>Lương + phí cộng thêm</th></tr></thead><tbody id="summaryRows"></tbody><tfoot id="summaryFoot"></tfoot></table></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Ngày</th><th>Ca làm việc</th><th>Trạng thái</th><th>Giờ vào / ra</th><th>Check-in thực tế</th><th>Check-out thực tế</th><th>Giờ theo lịch</th><th>Giờ thực tế</th><th>Mức lương</th><th>Phí cộng thêm</th><th>Tiền cơ bản</th><th>THỰC LÃNH</th><th>Ghi chú</th></tr></thead><tbody id="statsRows"></tbody></table></div></section>
+<section id="statsPage" class="hidden"><div class="sectionhead"><h2>Thống kê & thu nhập</h2><button type="button" class="btn small pdf-open-btn" onclick="openExportModal();return false" ontouchend="openExportModal();return false">Xuất PDF</button></div><div class="panel"><div class="filters stats-filters"><select id="period" onchange="changeStatsPeriod()" aria-label="Lọc thời gian"><option value="month">Tháng</option><option value="year">Năm</option><option value="week">Tuần</option><option value="all">Tất cả</option></select><input id="periodDate" type="month" onchange="renderStats()" aria-label="Chọn thời gian"><select id="companyFilter" onchange="renderStats()" aria-label="Lọc theo công ty"><option value="">🏢 Tất cả công ty</option></select><select id="positionFilter" onchange="renderStats()" aria-label="Lọc theo vị trí"><option value="">💼 Tất cả vị trí</option></select><input id="search" placeholder="🔎 Tìm công ty hoặc vị trí..." oninput="renderStats()" aria-label="Tìm công ty hoặc vị trí"></div><p id="periodHint" class="filter-hint">✨ Có thể kết hợp lọc công ty, vị trí và tìm kiếm nhanh.</p><p id="statsTotal" class="total"></p><h3 class="summary-title">Tổng hợp theo công việc</h3><div id="summaryCards" class="summary-cards"></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Ngày</th><th>Ca làm việc</th><th>Trạng thái</th><th>Giờ vào / ra</th><th>Check-in thực tế</th><th>Check-out thực tế</th><th>Giờ theo lịch</th><th>Giờ thực tế</th><th>Mức lương</th><th>Phí cộng thêm</th><th>Tiền cơ bản</th><th>THỰC LÃNH</th><th>Ghi chú</th></tr></thead><tbody id="statsRows"></tbody></table></div></section>
 <section id="planningPage" class="hidden"><div class="sectionhead plan-page-head"><h2>🗓️ Lịch dự kiến</h2><button class="btn small plan-add-btn" onclick="openPlanForm()">＋ Xếp ca</button></div><div class="panel plan-main-panel"><div class="plan-toolbar"><div class="plan-month-controls"><button class="btn light small" onclick="movePlanMonth(-1)" aria-label="Tháng trước">‹</button><b id="planMonthTitle"></b><button class="btn light small" onclick="movePlanMonth(1)" aria-label="Tháng sau">›</button><button class="btn light small plan-today-btn" onclick="planToday()">Hôm nay</button></div><div class="plan-filter-controls"><input id="planAnchor" type="date" onchange="renderPlanning()" aria-label="Chọn tháng"><select id="planCompanyFilter" onchange="renderPlanning()" aria-label="Lọc công ty"><option value="">Tất cả công việc</option></select><button class="btn light small plan-export-btn" onclick="openPlanExport()">↓ Xuất lịch</button></div></div><p class="muted plan-helper">Lịch dự kiến độc lập, không tính vào chấm công, lương hoặc thống kê.</p><div id="planConflict"></div><div id="planCalendar"></div><div id="planDays"></div></div></section>
 <section id="financePage" class="hidden">
 <div class="sectionhead"><h2>💰 Thu / Chi & Mục tiêu</h2><span class="finance-chip">Quản lý riêng</span></div>
@@ -2557,8 +2557,11 @@ function renderStats(){
  });
  let sums=Object.values(groups);
  let sumField=field=>sums.reduce((n,g)=>n+g[field],0);
- $('summaryRows').innerHTML=sums.length?sums.map(g=>'<tr><td>'+esc(g.company)+'</td><td>'+esc(g.position)+'</td><td>'+g.count+'</td><td>'+fmt(g.minutes)+'</td><td>'+fmt(g.completedMinutes)+'</td><td>'+fmt(g.uncompletedMinutes)+'</td><td>'+fmt(g.passedMinutes)+'</td><td>'+fmt(g.receivedMinutes)+'</td><td>'+fmt(g.exchangedMinutes)+'</td><td>'+money(g.base)+'</td><td>'+money(g.extra)+'</td><td><b>'+money(g.base+g.extra)+'</b></td></tr>').join(''):'<tr><td colspan="12" class="muted">Chưa có dữ liệu trong bộ lọc này.</td></tr>';
- $('summaryFoot').innerHTML=sums.length?'<tr><th colspan="2">TỔNG CỘNG</th><th>'+sumField('count')+'</th><th>'+fmt(sumField('minutes'))+'</th><th>'+fmt(sumField('completedMinutes'))+'</th><th>'+fmt(sumField('uncompletedMinutes'))+'</th><th>'+fmt(sumField('passedMinutes'))+'</th><th>'+fmt(sumField('receivedMinutes'))+'</th><th>'+fmt(sumField('exchangedMinutes'))+'</th><th>'+money(sumField('base'))+'</th><th>'+money(sumField('extra'))+'</th><th>'+money(sumField('base')+sumField('extra'))+'</th></tr>':'';
+ const summaryCards=$('summaryCards');
+ if(summaryCards){
+  const totalBase=sumField('base'),totalExtra=sumField('extra');
+  summaryCards.innerHTML=sums.length?'<div class="summary-grand"><div><small>TỔNG LƯƠNG + PHÍ CỘNG THÊM</small><strong>'+money(totalBase+totalExtra)+'</strong></div><div class="summary-grand-side"><span>◷ '+fmt(sumField('minutes'))+' giờ được xếp</span><span>▣ '+sumField('count')+' ca</span></div></div>'+sums.map(g=>'<article class="job-summary-card"><header class="job-summary-head"><div class="job-summary-name"><span class="job-summary-mark">✦</span><div><b>'+esc(g.company||'Chưa đặt tên')+'</b><small>'+esc(g.position)+'</small></div></div><span class="job-summary-count">'+g.count+' ca</span></header><div class="job-summary-metrics"><div class="metric-scheduled"><small>Tổng số giờ được xếp</small><b>'+fmt(g.minutes)+'</b></div><div class="metric-completed"><small>Số giờ hoàn thành</small><b>'+fmt(g.completedMinutes)+'</b></div><div class="metric-pending"><small>Số giờ chưa hoàn thành</small><b>'+fmt(g.uncompletedMinutes)+'</b></div><div class="metric-passed"><small>Số giờ pass ca</small><b>'+fmt(g.passedMinutes)+'</b></div><div class="metric-received"><small>Số giờ nhận ca</small><b>'+fmt(g.receivedMinutes)+'</b></div><div class="metric-exchanged"><small>Số giờ hoán đổi ca</small><b>'+fmt(g.exchangedMinutes)+'</b></div></div><div class="job-summary-pay"><div><small>Lương theo số giờ được xếp</small><b>'+money(g.base)+'</b></div><div><small>Phí cộng thêm</small><b>'+money(g.extra)+'</b></div><div class="pay-total"><small>Lương + phí cộng thêm</small><b>'+money(g.base+g.extra)+'</b></div></div></article>').join(''):'<div class="summary-empty">Chưa có dữ liệu trong bộ lọc này.</div>';
+ }
  $('statsTotal').textContent='Tổng '+rows.length+' ca · Thực lãnh ca hoàn thành: '+money(rows.filter(s=>s.completed).reduce((n,s)=>n+shiftPay(s),0));
 }
 
@@ -3201,4 +3204,64 @@ body.theme-neon .day-popover span.holiday-pop-label{
   line-height:1.5!important;
   font-weight:850!important;
 }
+/* Work summary cards — all metrics visible together */
+#statsPage .summary-title{margin:20px 0 11px;font-size:16px;font-weight:850;color:#49366f}
+#statsPage .summary-cards{display:grid;gap:12px}
+#statsPage .summary-grand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 16px;border:1px solid #d9c7f4;border-radius:21px;background:linear-gradient(115deg,#eee5ff,#f8eafa 68%,#fff0f5);color:#50327f;box-shadow:0 7px 18px #8064c81c}
+#statsPage .summary-grand small{display:block;font-size:10px;font-weight:800;letter-spacing:.35px;color:#725a99;line-height:1.4}
+#statsPage .summary-grand strong{display:block;margin-top:5px;font-size:clamp(20px,5vw,27px);font-weight:900;color:#603ca0}
+#statsPage .summary-grand-side{display:grid;gap:7px;flex-shrink:0;font-size:11px;font-weight:750;color:#6b5590}
+#statsPage .job-summary-card{min-width:0;padding:14px;border:1px solid #e7def4;border-radius:21px;background:linear-gradient(160deg,#fff,#fdfbff);box-shadow:0 6px 18px #44345c0b}
+#statsPage .job-summary-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#statsPage .job-summary-name{display:flex;align-items:center;gap:9px;min-width:0}
+#statsPage .job-summary-mark{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:14px;background:#eee6ff;color:#805fc1;font-size:19px}
+#statsPage .job-summary-name b{display:block;overflow-wrap:anywhere;font-size:15px;font-weight:850;color:#382653}
+#statsPage .job-summary-name small{display:block;margin-top:3px;font-size:11px;color:#80738f}
+#statsPage .job-summary-count{flex-shrink:0;padding:6px 9px;border-radius:20px;background:#eee8fa;color:#7053a8;font-size:10px;font-weight:800}
+#statsPage .job-summary-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#statsPage .job-summary-metrics>div{min-width:0;min-height:62px;padding:9px 8px;border:1px solid #eee8f5;border-radius:13px;background:#faf8fd}
+#statsPage .job-summary-metrics small,#statsPage .job-summary-pay small{display:block;font-size:9px;line-height:1.35;font-weight:650;color:#756b83;overflow-wrap:anywhere}
+#statsPage .job-summary-metrics b{display:block;margin-top:5px;font-size:14px;line-height:1.1;font-weight:850;color:#382653}
+#statsPage .job-summary-metrics .metric-scheduled{background:#f0eaff;border-color:#e5d9fa}
+#statsPage .job-summary-metrics .metric-completed{background:#edf8f1;border-color:#d9eee0}
+#statsPage .job-summary-metrics .metric-completed b{color:#287b55}
+#statsPage .job-summary-metrics .metric-pending{background:#fff5e9;border-color:#f7e7d2}
+#statsPage .job-summary-metrics .metric-pending b{color:#a66a22}
+#statsPage .job-summary-metrics .metric-passed{background:#fff0f5;border-color:#f4dce7}
+#statsPage .job-summary-metrics .metric-passed b{color:#b34d78}
+#statsPage .job-summary-metrics .metric-received{background:#edf5ff;border-color:#dce9fa}
+#statsPage .job-summary-metrics .metric-received b{color:#3973b5}
+#statsPage .job-summary-metrics .metric-exchanged{background:#f0f7e9;border-color:#e1edcf}
+#statsPage .job-summary-metrics .metric-exchanged b{color:#648b35}
+#statsPage .job-summary-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #eee8f4}
+#statsPage .job-summary-pay>div{min-width:0;padding:8px 9px;border-radius:12px;background:#faf8fd}
+#statsPage .job-summary-pay b{display:block;margin-top:5px;font-size:12px;line-height:1.3;font-weight:850;color:#49336d;overflow-wrap:anywhere}
+#statsPage .job-summary-pay .pay-total{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#edf8df;border:1px solid #dceec8}
+#statsPage .job-summary-pay .pay-total small{color:#52713a;font-size:10px}
+#statsPage .job-summary-pay .pay-total b{margin:0;color:#286c35;font-size:16px;text-align:right}
+#statsPage .summary-empty{padding:22px 12px;text-align:center;color:#82788e;background:#faf8fd;border:1px dashed #ded4e9;border-radius:16px;font-size:12px}
+@media(max-width:370px){#statsPage .job-summary-card{padding:11px}#statsPage .job-summary-metrics{gap:5px}#statsPage .job-summary-metrics>div{padding:8px 6px}#statsPage .job-summary-metrics small{font-size:8px}#statsPage .job-summary-metrics b{font-size:13px}#statsPage .summary-grand{padding:14px 11px}#statsPage .summary-grand-side{font-size:10px}}
+body.theme-neon #statsPage .summary-title{color:#f0eaff!important}
+body.theme-neon #statsPage .summary-grand{background:linear-gradient(115deg,#33264d,#3a2b4c 68%,#452b42)!important;border-color:#725b9d!important}
+body.theme-neon #statsPage .summary-grand small,body.theme-neon #statsPage .summary-grand-side{color:#e4d7fb!important}
+body.theme-neon #statsPage .summary-grand strong{color:#fff!important}
+body.theme-neon #statsPage .job-summary-card{background:linear-gradient(160deg,#24213b,#29233e)!important;border-color:#51456c!important}
+body.theme-neon #statsPage .job-summary-name b,body.theme-neon #statsPage .job-summary-metrics b,body.theme-neon #statsPage .job-summary-pay b{color:#f3edff!important}
+body.theme-neon #statsPage .job-summary-name small,body.theme-neon #statsPage .job-summary-metrics small,body.theme-neon #statsPage .job-summary-pay small{color:#d0c5df!important}
+body.theme-neon #statsPage .job-summary-count{background:#45365f!important;color:#f2eaff!important}
+body.theme-neon #statsPage .job-summary-metrics>div,body.theme-neon #statsPage .job-summary-pay>div{border-color:#57496c!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-scheduled{background:#382d55!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-completed{background:#243e39!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-completed b{color:#a8ebc4!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-pending{background:#49392b!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-pending b{color:#ffd49b!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-passed{background:#482c40!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-passed b{color:#ffc0dc!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-received{background:#293b55!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-received b{color:#b8d7ff!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-exchanged{background:#35432b!important}
+body.theme-neon #statsPage .job-summary-metrics .metric-exchanged b{color:#d3efa9!important}
+body.theme-neon #statsPage .job-summary-pay .pay-total{background:#29452d!important;border-color:#496c43!important}
+body.theme-neon #statsPage .job-summary-pay .pay-total small{color:#d8f0c2!important}
+body.theme-neon #statsPage .job-summary-pay .pay-total b{color:#c5f4b9!important}
 </style>
