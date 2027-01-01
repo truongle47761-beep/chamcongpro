@@ -2083,6 +2083,18 @@ html,body,#app{ -webkit-text-size-adjust:100%!important; text-size-adjust:100%!i
 .plan-note-popover{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);z-index:30;width:min(230px,calc(100vw - 36px));max-width:calc(100vw - 36px);box-sizing:border-box;padding:9px 10px;border-radius:11px;background:#24213a;color:#fff;font-size:11px;font-weight:600;line-height:1.45;text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:0 8px 24px #17112655;border:1px solid #ffffff30;pointer-events:none}
 .plan-cell:first-child .plan-note-popover{left:0;transform:none}
 .plan-cell:nth-child(7n) .plan-note-popover{left:auto;right:0;transform:none}
+
+/* Lịch dự kiến: chọn ca rõ ràng và kéo bám theo ngón tay */
+#planningPage .plan-cell-shift{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#planningPage .plan-cell-shift.is-selected{outline:2px solid #a58be0!important;outline-offset:1px;filter:saturate(1.08);box-shadow:0 0 0 3px #a58be033,0 3px 9px #6e529522!important}
+#planningPage .plan-cell-shift.is-dragging{opacity:.16!important;outline:2px dashed #8b70d2!important}
+.plan-drag-ghost{position:fixed!important;z-index:99999!important;pointer-events:none!important;margin:0!important;opacity:1!important;transform:scale(1.035)!important;box-shadow:0 12px 30px #40305c55!important;border:2px solid #8b70d2!important;border-radius:9px!important;transition:none!important;will-change:left,top}
+#planningPage .plan-cell.drop-target{outline:2px solid #8b70d2!important;outline-offset:-2px;background:#eee7ff!important;box-shadow:inset 0 0 0 2px #8b70d233}
+#planningPage .plan-quick-delete{display:none;position:absolute;z-index:4;right:2px;top:2px;padding:4px 6px;border-radius:7px;background:#c65c70;color:#fff!important;font-size:9px;font-weight:850;box-shadow:0 2px 8px #71304744}
+#planningPage .plan-cell-shift.show-delete .plan-quick-delete{display:block}
+body.theme-neon #planningPage .plan-cell-shift.is-selected{outline-color:#c3a5ff!important;box-shadow:0 0 0 3px #b99aff35,0 3px 12px #0005!important}
+body.theme-neon .plan-drag-ghost{border-color:#c3a5ff!important;box-shadow:0 12px 30px #0009!important}
+body.theme-neon #planningPage .plan-cell.drop-target{background:#45345f!important;outline-color:#c3a5ff!important}
 </style></head>
 <body>
 <noscript><div style="max-width:520px;margin:10vh auto;padding:24px;background:#fff;border:1px solid #eee;border-radius:18px;font:15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#28243a;line-height:1.6"><h2>CHẤM CÔNG PRO</h2><p>Trình duyệt đang tắt JavaScript. Hãy bật JavaScript cho trang này rồi tải lại.</p></div></noscript>
@@ -2605,34 +2617,42 @@ function editPlan(id){openPlanForm(plans.find(x=>x.id===id))}async function dele
 (function bindPlanCalendarGestures(){
  const root=$('planCalendar');if(!root||root.dataset.gesturesBound)return;root.dataset.gesturesBound='1';
  let drag=null,lastTap={id:null,time:0};
+ const clearTargets=()=>root.querySelectorAll('.plan-cell.drop-target').forEach(x=>x.classList.remove('drop-target'));
+ const makeGhost=item=>{
+  if(item.ghost)return;
+  const rect=item.card.getBoundingClientRect(),ghost=item.card.cloneNode(true);
+  ghost.classList.remove('show-delete','is-selected');ghost.querySelector('.plan-quick-delete')?.remove();
+  ghost.classList.add('plan-drag-ghost');
+  Object.assign(ghost.style,{left:Math.round(item.x-item.offsetX)+'px',top:Math.round(item.y-item.offsetY)+'px',width:rect.width+'px',height:rect.height+'px'});
+  document.body.appendChild(ghost);item.ghost=ghost;item.card.classList.add('is-dragging');
+ };
+ const finishVisual=item=>{if(!item)return;item.card.classList.remove('is-dragging');item.ghost?.remove();item.ghost=null;clearTargets()};
  root.addEventListener('pointerdown',e=>{
   const card=e.target.closest('.plan-cell-shift');if(!card||e.target.closest('.plan-quick-delete'))return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  const rect=card.getBoundingClientRect(),ghost=card.cloneNode(true);
-  ghost.classList.remove('show-delete');ghost.querySelector('.plan-quick-delete')?.remove();
-  ghost.classList.add('plan-drag-ghost');
-  Object.assign(ghost.style,{left:Math.round(e.clientX-rect.width/2)+'px',top:Math.round(e.clientY-rect.height/2)+'px',width:rect.width+'px'});
-  document.body.appendChild(ghost);
-  drag={id:card.dataset.planId,source:card.closest('.plan-cell'),card,ghost,x:e.clientX,y:e.clientY,moved:false};
-  card.classList.add('is-dragging');
+  root.querySelectorAll('.plan-cell-shift.is-selected').forEach(x=>x.classList.remove('is-selected'));
+  card.classList.add('is-selected');
+  const rect=card.getBoundingClientRect();
+  drag={id:card.dataset.planId,source:card.closest('.plan-cell'),card,ghost:null,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,moved:false};
+  try{card.setPointerCapture(e.pointerId)}catch(_){}
  });
  document.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>7)drag.moved=true;
-  if(drag.moved){
-   drag.ghost.style.left=Math.round(e.clientX-drag.ghost.offsetWidth/2)+'px';
-   drag.ghost.style.top=Math.round(e.clientY-drag.ghost.offsetHeight/2)+'px';
-   root.querySelectorAll('.plan-cell.drop-target').forEach(x=>x.classList.remove('drop-target'));
-   const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('#planCalendar .plan-cell');
-   if(hit)hit.classList.add('drop-target');
-  }
- });
- const finishVisual=item=>{if(!item)return;item.card.classList.remove('is-dragging');item.ghost.remove();root.querySelectorAll('.plan-cell.drop-target').forEach(x=>x.classList.remove('drop-target'))};
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  drag.x=e.clientX;drag.y=e.clientY;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)drag.moved=true;
+  if(!drag.moved)return;
+  e.preventDefault();makeGhost(drag);
+  drag.ghost.style.left=Math.round(e.clientX-drag.offsetX)+'px';
+  drag.ghost.style.top=Math.round(e.clientY-drag.offsetY)+'px';
+  clearTargets();
+  const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('#planCalendar .plan-cell');
+  if(hit)hit.classList.add('drop-target');
+ },{capture:true,passive:false});
  document.addEventListener('pointerup',async e=>{
-  if(!drag)return;
+  if(!drag||e.pointerId!==drag.pointerId)return;
   const current=drag;drag=null;finishVisual(current);
   if(!current.moved)return;
-  window.planDragJustFinished=true;
+  e.preventDefault();window.planDragJustFinished=true;
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#planCalendar .plan-cell');
   const destination=target?.dataset.date;
   if(!destination||destination===current.source?.dataset.date){setTimeout(()=>window.planDragJustFinished=false,450);return}
@@ -2640,9 +2660,11 @@ function editPlan(id){openPlanForm(plans.find(x=>x.id===id))}async function dele
   const result=await sb.from('planned_shifts').update({work_date:destination}).eq('id',current.id);
   if(result.error){notify('Không thể chuyển ca: '+result.error.message);window.planDragJustFinished=false;return}
   $('planAnchor').value=destination;await loadAll();
+  const movedCard=[...root.querySelectorAll('.plan-cell-shift')].find(x=>String(x.dataset.planId)===String(current.id));
+  movedCard?.classList.add('is-selected');
   setTimeout(()=>window.planDragJustFinished=false,450);
- });
- document.addEventListener('pointercancel',()=>{if(drag){finishVisual(drag);drag=null}});
+ },{capture:true});
+ document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pointerId){finishVisual(drag);drag=null}},{capture:true});
  root.addEventListener('click',e=>{
   const remove=e.target.closest('.plan-quick-delete');
   if(remove){e.preventDefault();e.stopPropagation();deletePlan(remove.dataset.planId);return}
@@ -2651,11 +2673,11 @@ function editPlan(id){openPlanForm(plans.find(x=>x.id===id))}async function dele
   if(lastTap.id===id&&now-lastTap.time<420){
    e.preventDefault();e.stopPropagation();lastTap={id:null,time:0};
    root.querySelectorAll('.plan-cell-shift.show-delete').forEach(x=>{x.classList.remove('show-delete');x.querySelector('.plan-quick-delete')?.remove()});
-   card.classList.add('show-delete');
+   card.classList.add('show-delete','is-selected');
    const action=document.createElement('span');action.className='plan-quick-delete';action.dataset.planId=id;action.textContent='× Xóa';action.setAttribute('role','button');action.setAttribute('aria-label','Xóa ca dự kiến');card.appendChild(action);
   }else lastTap={id,time:now};
  });
-})();;
+})();
 function openPlanExport(){$('planExportPeriod').value='week';$('planExportDate').value=$('planAnchor').value||iso(new Date());$('planExportType').value='all';updatePlanExportFields();show('planExportModal')}
 function updatePlanExportFields(){let type=$('planExportType').value,period=$('planExportPeriod').value,field='company',date=$('planExportDate').value||iso(new Date()),d=new Date(date+'T00:00:00'),end=new Date(d);if(period==='week')end.setDate(d.getDate()+6);$('planExportDateLabel').textContent=period==='week'?'Ngày đầu tuần':'Chọn ngày trong tháng';$('planExportRangeHint').textContent=period==='week'?'Khoảng xuất: '+dateVN(iso(d))+' – '+dateVN(iso(end))+' (7 ngày tính từ ngày đã chọn).':'App sẽ tự lấy toàn bộ tháng chứa ngày đã chọn.';let values=[...new Set(plans.map(x=>x[field]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));$('planExportValueWrap').classList.toggle('hidden',type==='all');$('planExportValue').innerHTML='<option value="">Tất cả</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')}
 function copyPlanning(){
@@ -3334,19 +3356,3 @@ body.theme-neon #statsPage .job-summary-card:nth-of-type(4){background:linear-gr
 body.theme-neon #statsPage .job-summary-card:nth-of-type(5){background:linear-gradient(145deg,#493a2b,#24213b 88%)!important;border-color:#796044!important}
 body.theme-neon #statsPage .job-summary-card:nth-of-type(6){background:linear-gradient(145deg,#34412b,#24213b 88%)!important;border-color:#5c7145!important}
 </style>
-
-
-/* Thao tác kéo thả và chạm hai lần trong lịch dự kiến */
-#planningPage .plan-cell-shift{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-#planningPage .plan-cell-shift.is-dragging{opacity:.48;outline:2px dashed #8b70d2;transform:scale(.97)}
-#planningPage .plan-cell.drop-target{outline:2px dashed #8b70d2!important;background:#eee7ff!important}
-#planningPage .plan-quick-delete{display:none;position:absolute;z-index:4;right:2px;top:2px;padding:4px 6px;border-radius:7px;background:#c65c70;color:#fff!important;font-size:9px;font-weight:850;box-shadow:0 2px 8px #71304744}
-#planningPage .plan-cell-shift.show-delete .plan-quick-delete{display:block}
-body.theme-neon #planningPage .plan-cell.drop-target{background:#e8ddff!important;outline-color:#8054d6!important}
-
-/* Thẻ ca được kéo bám theo ngón tay, làm nổi bật đúng ca đang thao tác */
-#planningPage .plan-cell-shift.is-dragging{opacity:.18!important;outline:2px dashed #8b70d2!important}
-.plan-drag-ghost{position:fixed!important;z-index:99999!important;pointer-events:none!important;margin:0!important;opacity:.96!important;transform:scale(1.04) rotate(-1deg);box-shadow:0 12px 30px #40305c55!important;border:2px solid #8b70d2!important;border-radius:9px!important;transition:none!important}
-#planningPage .plan-cell.drop-target{outline:2px solid #8b70d2!important;outline-offset:-2px;background:#eee7ff!important;box-shadow:inset 0 0 0 2px #8b70d233}
-body.theme-neon .plan-drag-ghost{border-color:#b99aff!important;box-shadow:0 12px 30px #0009!important}
-body.theme-neon #planningPage .plan-cell.drop-target{background:#45345f!important;outline-color:#c3a5ff!important}
