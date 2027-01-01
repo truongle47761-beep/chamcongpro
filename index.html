@@ -3137,4 +3137,28 @@ body.theme-neon #planningPage .plan-day{background:#20213d;border-color:#454164}
 .day-popover .muted{
   color:#f0eaf7!important;
 }
+
+/* Fix cắt mất tên ngày lễ dài trong popup lịch */
+.day-popover{
+  width: min(260px, calc(100vw - 32px))!important;
+  max-width: calc(100vw - 32px)!important;
+  box-sizing:border-box!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+.day-popover .holiday-pop-label{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  white-space:normal!important;
+  text-overflow:clip!important;
+  overflow-wrap:break-word!important;
+  word-break:normal!important;
+  line-height:1.45!important;
+  padding:7px 9px!important;
+}
 </style>
