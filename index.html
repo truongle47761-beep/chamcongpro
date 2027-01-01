@@ -2627,10 +2627,10 @@ function editPlan(id){openPlanForm(plans.find(x=>x.id===id))}async function dele
    if(hit)hit.classList.add('drop-target');
   }
  });
- const finishVisual=()=>{if(!drag)return;drag.card.classList.remove('is-dragging');drag.ghost.remove();root.querySelectorAll('.plan-cell.drop-target').forEach(x=>x.classList.remove('drop-target'))};
+ const finishVisual=item=>{if(!item)return;item.card.classList.remove('is-dragging');item.ghost.remove();root.querySelectorAll('.plan-cell.drop-target').forEach(x=>x.classList.remove('drop-target'))};
  document.addEventListener('pointerup',async e=>{
   if(!drag)return;
-  const current=drag;drag=null;finishVisual();
+  const current=drag;drag=null;finishVisual(current);
   if(!current.moved)return;
   window.planDragJustFinished=true;
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#planCalendar .plan-cell');
@@ -2642,7 +2642,7 @@ function editPlan(id){openPlanForm(plans.find(x=>x.id===id))}async function dele
   $('planAnchor').value=destination;await loadAll();
   setTimeout(()=>window.planDragJustFinished=false,450);
  });
- document.addEventListener('pointercancel',()=>{if(drag){finishVisual();drag=null}});
+ document.addEventListener('pointercancel',()=>{if(drag){finishVisual(drag);drag=null}});
  root.addEventListener('click',e=>{
   const remove=e.target.closest('.plan-quick-delete');
   if(remove){e.preventDefault();e.stopPropagation();deletePlan(remove.dataset.planId);return}
