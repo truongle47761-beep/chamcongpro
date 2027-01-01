@@ -2086,7 +2086,8 @@ html,body,#app{ -webkit-text-size-adjust:100%!important; text-size-adjust:100%!i
 
 /* Lịch dự kiến: chọn ca rõ ràng và kéo bám theo ngón tay */
 #planningPage .plan-cell-shift{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#planningPage .plan-cell-shift.is-selected{outline:2px solid #a58be0!important;outline-offset:1px;filter:saturate(1.08);box-shadow:0 0 0 3px #a58be033,0 3px 9px #6e529522!important}
+#planningPage .plan-cell-shift.is-selected{background:#e9ddff!important;border-color:#c5b0f1!important;border-left-color:#8b70d2!important;color:#38275b!important;outline:2px solid #a58be0!important;outline-offset:1px;filter:saturate(1.08);box-shadow:0 0 0 3px #a58be033,0 3px 9px #6e529522!important}
+#planningPage .plan-cell-shift.is-selected b,#planningPage .plan-cell-shift.is-selected small{color:#38275b!important}
 #planningPage .plan-cell-shift.is-dragging{opacity:.16!important;outline:2px dashed #8b70d2!important}
 .plan-drag-ghost{position:fixed!important;z-index:99999!important;pointer-events:none!important;margin:0!important;opacity:1!important;transform:scale(1.035)!important;box-shadow:0 12px 30px #40305c55!important;border:2px solid #8b70d2!important;border-radius:9px!important;transition:none!important;will-change:left,top}
 #planningPage .plan-cell.drop-target{outline:2px solid #8b70d2!important;outline-offset:-2px;background:#eee7ff!important;box-shadow:inset 0 0 0 2px #8b70d233}
