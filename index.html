@@ -2139,6 +2139,7 @@ body.theme-neon .saved-folder-icon{background:#eee7fa!important;color:#7054b4!im
 #auth .authbox{width:100%!important;max-width:420px!important;margin:auto!important}
 #auth.hidden{display:none!important}
 </style>
+<style id="auth-exclusive-screen">body.auth-lock{overflow:hidden!important;width:100%!important;height:100%!important}body.auth-lock #app{display:none!important}body.auth-lock #auth{display:flex!important}</style>
 </head>
 <body>
 <noscript><div style="max-width:520px;margin:10vh auto;padding:24px;background:#fff;border:1px solid #eee;border-radius:18px;font:15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#28243a;line-height:1.6"><h2>CHẤM CÔNG PRO</h2><p>Trình duyệt đang tắt JavaScript. Hãy bật JavaScript cho trang này rồi tải lại.</p></div></noscript>
@@ -2238,7 +2239,7 @@ const money=n=>new Intl.NumberFormat('vi-VN').format(Number(n)||0)+'đ', iso=d=>
 let user=null,shifts=[],templates=[],plans=[],offDays=[],dayNotes=[],dayNoteEditor=null,tab="home",calMonth=new Date(),selectedDate=iso(new Date()),realtimeChannel=null;
 
 let prefs=Object.assign({colors:true,dayDetail:true,off:true,reminder:true,pageScale:100},JSON.parse(localStorage.getItem('ccpro_prefs')||'{}'));
-function notify(m){alert(m)}function show(id){$(id).classList.remove('hidden');if(id==='modal')document.body.classList.add('modal-lock')}function hide(id){$(id).classList.add('hidden');if(id==='modal')document.body.classList.remove('modal-lock')}
+function notify(m){alert(m)}function show(id){if(id==='auth'){$('app').classList.add('hidden');document.body.classList.add('auth-lock')}else if(id==='app'){$('auth').classList.add('hidden');document.body.classList.remove('auth-lock')}$(id).classList.remove('hidden');if(id==='modal')document.body.classList.add('modal-lock')}function hide(id){$(id).classList.add('hidden');if(id==='modal')document.body.classList.remove('modal-lock');if(id==='auth')document.body.classList.remove('auth-lock')}
 let enteringPromise=null,enteringUserId=null,enteredUserId=null;
 async function init(){if(!sb){show('auth');$('authMsg').textContent='Chưa tải được thư viện đăng nhập. Hãy kiểm tra mạng rồi tải lại trang.';return}
  sb.auth.onAuthStateChange((_event,session)=>{if(session){if(user?.id!==session.user.id){user=session.user;setTimeout(()=>{if(user?.id===session.user.id)enter().catch(err=>console.error('Auto load after auth failed:',err))},0)}}else{user=null;enteredUserId=null;enteringPromise=null;enteringUserId=null;if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null}show('auth');hide('app')}});
