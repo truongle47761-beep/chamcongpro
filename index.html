@@ -2118,7 +2118,28 @@ body.theme-neon #planningPage .plan-cell.drop-target{background:#45345f!importan
 body.theme-neon .saved-folder{background:#fff!important;border-color:#ded3ed!important}
 body.theme-neon .saved-folder-label b{color:#302442!important}
 body.theme-neon .saved-folder-icon{background:#eee7fa!important;color:#7054b4!important}
-</style></head>
+</style><style id="auth-screen-fix">
+/* AUTH SCREEN FIX: keep the email/login screen above the app instead of in document flow */
+#auth:not(.hidden){
+  position:fixed!important;
+  inset:0!important;
+  z-index:99999!important;
+  width:100%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-width:none!important;
+  margin:0!important;
+  padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom))!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow-y:auto!important;
+  background:radial-gradient(ellipse at 8% 0%,#eee7ff 0,transparent 38%),radial-gradient(ellipse at 100% 28%,#faeaf2 0,transparent 34%),#f8f6fb!important;
+}
+#auth .authbox{width:100%!important;max-width:420px!important;margin:auto!important}
+#auth.hidden{display:none!important}
+</style>
+</head>
 <body>
 <noscript><div style="max-width:520px;margin:10vh auto;padding:24px;background:#fff;border:1px solid #eee;border-radius:18px;font:15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#28243a;line-height:1.6"><h2>CHẤM CÔNG PRO</h2><p>Trình duyệt đang tắt JavaScript. Hãy bật JavaScript cho trang này rồi tải lại.</p></div></noscript>
 <div id="auth" class="auth"><div class="authbox"><div class="brand"><div class="logo">✓</div><div><b>CHẤM CÔNG PRO</b><small>Quản lý ca làm thông minh</small></div></div><h1 id="authTitle">Đăng nhập</h1><p class="muted">Dữ liệu ca làm được đồng bộ theo tài khoản của bạn.</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Mật khẩu</label><input id="password" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><button class="btn" style="width:100%" id="authSubmit">Đăng nhập</button><p style="text-align:center;font-size:13px"><a href="#" id="toggleAuth">Chưa có tài khoản? Đăng ký</a></p><p id="authMsg" class="muted"></p></div></div>
