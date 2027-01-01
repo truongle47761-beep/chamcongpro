@@ -2571,12 +2571,12 @@ async function toggleOffDay(){let row=offDays.find(x=>x.work_date===selectedDate
 function planRange(){let v=$('planAnchor').value||iso(new Date()),d=new Date(v+'T00:00:00');return [iso(new Date(d.getFullYear(),d.getMonth(),1)),iso(new Date(d.getFullYear(),d.getMonth()+1,0))]}
 function movePlanMonth(delta){let d=new Date(($('planAnchor').value||iso(new Date()))+'T00:00:00');d.setDate(1);d.setMonth(d.getMonth()+delta);$('planAnchor').value=iso(d);renderPlanning()}
 function planToday(){$('planAnchor').value=iso(new Date());renderPlanning()}
-function selectPlanDay(date){if(dayNoteEditor&&dayNoteEditor.date!==date)dayNoteEditor=null;$('planAnchor').value=date;renderPlanning();$('planDays')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function selectPlanDay(date){if(window.planDragJustFinished){window.planDragJustFinished=false;return}if(dayNoteEditor&&dayNoteEditor.date!==date)dayNoteEditor=null;$('planAnchor').value=date;renderPlanning();$('planDays')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
 function planCompanyColor(name){return templates.find(t=>t.kind==='company'&&t.name===name)?.color||'#9b83df'}
 function planSoftColor(name,white=0.86){let c=planCompanyColor(name).trim(),m=c.match(/^#?([0-9a-f]{6})$/i);if(!m)return '#f1ebfa';let n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return '#'+[r,g,b].map(v=>Math.round(v+(255-v)*white).toString(16).padStart(2,'0')).join('')}
 function planDurationLabel(x){let n=Math.max(0,mins(x.end_time)-mins(x.start_time)),h=Math.floor(n/60),m=n%60;return (h?h+'h':'')+(m?(h?' ':'')+m+'p':'')||(n+'p')}
 function renderPlanning(){if(!$('planDays'))return;if(!$('planAnchor').value)$('planAnchor').value=iso(new Date());let [a,b]=planRange(),anchor=new Date($('planAnchor').value+'T00:00:00'),companyChoice=$('planCompanyFilter').value,companies=[...new Set(plans.map(x=>x.company).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'vi'));$('planCompanyFilter').innerHTML='<option value="">Tất cả công việc</option>'+companies.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');$('planCompanyFilter').value=companies.includes(companyChoice)?companyChoice:'';let rows=plans.filter(x=>x.work_date>=a&&x.work_date<=b&&(!$('planCompanyFilter').value||x.company===$('planCompanyFilter').value)).sort((x,y)=>x.work_date.localeCompare(y.work_date)||x.start_time.localeCompare(y.start_time)),days={};rows.forEach(x=>(days[x.work_date]??=[]).push(x));let conflict=[];rows.forEach(x=>rows.filter(y=>y.id!==x.id&&y.work_date===x.work_date&&mins(x.start_time)<mins(y.end_time)&&mins(y.start_time)<mins(x.end_time)).forEach(y=>{let k=[x.id,y.id].sort().join('|');if(!conflict.some(c=>c.k===k))conflict.push({k,x,y})}));$('planConflict').innerHTML=conflict.length?conflict.map(c=>'<div class="warn">⚠ Trùng ca '+dateVN(c.x.work_date)+': '+esc(c.x.company)+' ('+timeHM(c.x.start_time)+'–'+timeHM(c.x.end_time)+') và '+esc(c.y.company)+' ('+timeHM(c.y.start_time)+'–'+timeHM(c.y.end_time)+')</div>').join(''):'<div class="ok-note">✓ Không phát hiện ca bị trùng trong tháng đang xem.</div>';
-let title=anchor.toLocaleDateString('vi-VN',{month:'long',year:'numeric'});$('planMonthTitle').textContent=title.charAt(0).toUpperCase()+title.slice(1);let first=new Date(anchor.getFullYear(),anchor.getMonth(),1),offset=(first.getDay()+6)%7,gridStart=new Date(first);gridStart.setDate(first.getDate()-offset);let today=iso(new Date()),selected=$('planAnchor').value,html=['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<div class="plan-weekday">'+x+'</div>').join('');for(let i=0;i<42;i++){let d=new Date(gridStart);d.setDate(gridStart.getDate()+i);let key=iso(d),items=days[key]||[],note=dayNoteFor(key),preview=items.slice(0,2).map(x=>'<span class="plan-cell-shift" style="--plan-color:'+planCompanyColor(x.company)+'"><b>'+esc(x.company)+'</b><small>'+timeHM(x.start_time)+'-'+timeHM(x.end_time)+' · '+planDurationLabel(x)+'</small></span>').join(''),more=items.length>2?'<span class="plan-more">+'+(items.length-2)+' ca</span>':'',notePopup=note&&key===selected?'<span class="plan-note-popover">📝 '+esc(note).replace(/\\n/g,'<br>')+'</span>':'';html+='<button type="button" class="plan-cell '+(items.length?'has-plan ':'')+(note?'has-plan-note ':'')+(d.getMonth()!==anchor.getMonth()?'muted-day ':'')+(key===selected?'selected ':'')+(key===today?'today':'')+'" onclick="selectPlanDay(\''+key+'\')"><span class="plan-date">'+d.getDate()+'</span>'+(note?'<span class="plan-note-heart">♥</span>':'')+preview+more+notePopup+'</button>'}$('planCalendar').innerHTML='<div class="plan-calendar">'+html+'</div>';let chosen=days[selected]||[];$('planDays').innerHTML='<div class="plan-day"><h3>📅 '+new Date(selected+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+' <button class="btn small" onclick="openPlanForm()">＋ Thêm ca</button></h3>'+weeklyPlanSummaryPanel(selected)+daySummaryPanel(selected,chosen,'plan')+dayNotePanel(selected,'planning')+'<div class="day-mini-schedule">'+(chosen.length?chosen.map(x=>'<div class="plan-item" style="--plan-color:'+planCompanyColor(x.company)+';background:'+planSoftColor(x.company)+'!important;border:1px solid '+planSoftColor(x.company,.68)+'!important;border-left:4px solid '+planCompanyColor(x.company)+'!important;color:#40364f!important"><b>'+esc(x.company)+'</b>'+timeHM(x.start_time)+'-'+timeHM(x.end_time)+' · '+planDurationLabel(x)+' <button class="btn light small" onclick="editPlan(\''+x.id+'\')">Sửa</button> <button class="btn danger small" onclick="deletePlan(\''+x.id+'\')">Xóa</button></div>').join(''):'<small class="muted">Ngày này chưa xếp ca.</small>')+'</div></div>'}
+let title=anchor.toLocaleDateString('vi-VN',{month:'long',year:'numeric'});$('planMonthTitle').textContent=title.charAt(0).toUpperCase()+title.slice(1);let first=new Date(anchor.getFullYear(),anchor.getMonth(),1),offset=(first.getDay()+6)%7,gridStart=new Date(first);gridStart.setDate(first.getDate()-offset);let today=iso(new Date()),selected=$('planAnchor').value,html=['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<div class="plan-weekday">'+x+'</div>').join('');for(let i=0;i<42;i++){let d=new Date(gridStart);d.setDate(gridStart.getDate()+i);let key=iso(d),items=days[key]||[],note=dayNoteFor(key),preview=items.slice(0,2).map(x=>'<span class="plan-cell-shift" data-plan-id="'+esc(x.id)+'" style="--plan-color:'+planCompanyColor(x.company)+'"><b>'+esc(x.company)+'</b><small>'+timeHM(x.start_time)+'-'+timeHM(x.end_time)+' · '+planDurationLabel(x)+'</small></span>').join(''),more=items.length>2?'<span class="plan-more">+'+(items.length-2)+' ca</span>':'',notePopup=note&&key===selected?'<span class="plan-note-popover">📝 '+esc(note).replace(/\\n/g,'<br>')+'</span>':'';html+='<button type="button" class="plan-cell '+(items.length?'has-plan ':'')+(note?'has-plan-note ':'')+(d.getMonth()!==anchor.getMonth()?'muted-day ':'')+(key===selected?'selected ':'')+(key===today?'today':'')+'" onclick="selectPlanDay(\''+key+'\')"><span class="plan-date">'+d.getDate()+'</span>'+(note?'<span class="plan-note-heart">♥</span>':'')+preview+more+notePopup+'</button>'}$('planCalendar').innerHTML='<div class="plan-calendar">'+html+'</div>';let chosen=days[selected]||[];$('planDays').innerHTML='<div class="plan-day"><h3>📅 '+new Date(selected+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+' <button class="btn small" onclick="openPlanForm()">＋ Thêm ca</button></h3>'+weeklyPlanSummaryPanel(selected)+daySummaryPanel(selected,chosen,'plan')+dayNotePanel(selected,'planning')+'<div class="day-mini-schedule">'+(chosen.length?chosen.map(x=>'<div class="plan-item" style="--plan-color:'+planCompanyColor(x.company)+';background:'+planSoftColor(x.company)+'!important;border:1px solid '+planSoftColor(x.company,.68)+'!important;border-left:4px solid '+planCompanyColor(x.company)+'!important;color:#40364f!important"><b>'+esc(x.company)+'</b>'+timeHM(x.start_time)+'-'+timeHM(x.end_time)+' · '+planDurationLabel(x)+' <button class="btn light small" onclick="editPlan(\''+x.id+'\')">Sửa</button> <button class="btn danger small" onclick="deletePlan(\''+x.id+'\')">Xóa</button></div>').join(''):'<small class="muted">Ngày này chưa xếp ca.</small>')+'</div></div>'}
 function weeklyPlanSummaryPanel(date){
  let start=new Date(date+'T00:00:00'),offset=(start.getDay()+6)%7;
  start.setDate(start.getDate()-offset);
@@ -2601,6 +2601,51 @@ function openPlanForm(x){$('planEditId').value=x?.id||'';$('planModalTitle').tex
 function closePlanModal(){hide('planModal')}
 $('planForm').onsubmit=async e=>{e.preventDefault();let id=$('planEditId').value,d=$('planDate').value,st=$('planStart').value,en=$('planEnd').value,c=$('planCompany').value.trim();if(!c)return notify('Bạn hãy chọn công việc đã lưu nhé.');if(mins(en)<=mins(st))return notify('Giờ kết thúc phải sau giờ bắt đầu.');let payload={user_id:user.id,work_date:d,company:c,start_time:st,end_time:en};let action=id?sb.from('planned_shifts').update(payload).eq('id',id):sb.from('planned_shifts').insert(payload);let r=await action;if(r.error)return notify(r.error.message);closePlanModal();$('planAnchor').value=d;await loadAll();notify(id?'Đã cập nhật ca dự kiến.':'Đã thêm ca dự kiến.')};
 function editPlan(id){openPlanForm(plans.find(x=>x.id===id))}async function deletePlan(id){if(!confirm('Xóa ca dự kiến này?'))return;let r=await sb.from('planned_shifts').delete().eq('id',id);if(r.error)return notify(r.error.message);await loadAll()}
+
+(function bindPlanCalendarGestures(){
+ const root=$('planCalendar');if(!root||root.dataset.gesturesBound)return;root.dataset.gesturesBound='1';
+ let drag=null,lastTap={id:null,time:0};
+ root.addEventListener('pointerdown',e=>{
+  const card=e.target.closest('.plan-cell-shift');if(!card||e.target.closest('.plan-quick-delete'))return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  drag={id:card.dataset.planId,source:card.closest('.plan-cell'),x:e.clientX,y:e.clientY,moved:false};
+  card.classList.add('is-dragging');if(e.pointerType!=='mouse')e.preventDefault();
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>8)drag.moved=true;
+  root.querySelectorAll('.plan-cell.drop-target').forEach(x=>x.classList.remove('drop-target'));
+  const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('#planCalendar .plan-cell');
+  if(drag.moved&&hit)hit.classList.add('drop-target');
+ });
+ document.addEventListener('pointerup',async e=>{
+  if(!drag)return;
+  const current=drag,card=root.querySelector('[data-plan-id="'+CSS.escape(current.id)+'"]');
+  card?.classList.remove('is-dragging');root.querySelectorAll('.plan-cell.drop-target').forEach(x=>x.classList.remove('drop-target'));drag=null;
+  if(!current.moved)return;
+  window.planDragJustFinished=true;
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#planCalendar .plan-cell');
+  const destination=target?.dataset.date;
+  if(!destination||destination===current.source?.dataset.date){setTimeout(()=>window.planDragJustFinished=false,500);return}
+  if(!plans.some(x=>String(x.id)===String(current.id)))return;
+  const result=await sb.from('planned_shifts').update({work_date:destination}).eq('id',current.id);
+  if(result.error){notify('Không thể chuyển ca: '+result.error.message);window.planDragJustFinished=false;return}
+  $('planAnchor').value=destination;await loadAll();notify('Đã chuyển ca sang '+dateVN(destination)+'.');
+  setTimeout(()=>window.planDragJustFinished=false,500);
+ });
+ root.addEventListener('click',e=>{
+  const remove=e.target.closest('.plan-quick-delete');
+  if(remove){e.preventDefault();e.stopPropagation();deletePlan(remove.dataset.planId);return}
+  const card=e.target.closest('.plan-cell-shift');if(!card)return;
+  const now=Date.now(),id=card.dataset.planId;
+  if(lastTap.id===id&&now-lastTap.time<380){
+   e.preventDefault();e.stopPropagation();lastTap={id:null,time:0};
+   root.querySelectorAll('.plan-cell-shift.show-delete').forEach(x=>{x.classList.remove('show-delete');x.querySelector('.plan-quick-delete')?.remove()});
+   card.classList.add('show-delete');
+   const action=document.createElement('span');action.className='plan-quick-delete';action.dataset.planId=id;action.textContent='× Xóa';action.setAttribute('role','button');action.setAttribute('aria-label','Xóa ca dự kiến');card.appendChild(action);
+  }else lastTap={id,time:now};
+ });
+})();
 function openPlanExport(){$('planExportPeriod').value='week';$('planExportDate').value=$('planAnchor').value||iso(new Date());$('planExportType').value='all';updatePlanExportFields();show('planExportModal')}
 function updatePlanExportFields(){let type=$('planExportType').value,period=$('planExportPeriod').value,field='company',date=$('planExportDate').value||iso(new Date()),d=new Date(date+'T00:00:00'),end=new Date(d);if(period==='week')end.setDate(d.getDate()+6);$('planExportDateLabel').textContent=period==='week'?'Ngày đầu tuần':'Chọn ngày trong tháng';$('planExportRangeHint').textContent=period==='week'?'Khoảng xuất: '+dateVN(iso(d))+' – '+dateVN(iso(end))+' (7 ngày tính từ ngày đã chọn).':'App sẽ tự lấy toàn bộ tháng chứa ngày đã chọn.';let values=[...new Set(plans.map(x=>x[field]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));$('planExportValueWrap').classList.toggle('hidden',type==='all');$('planExportValue').innerHTML='<option value="">Tất cả</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')}
 function copyPlanning(){
@@ -3279,3 +3324,12 @@ body.theme-neon #statsPage .job-summary-card:nth-of-type(4){background:linear-gr
 body.theme-neon #statsPage .job-summary-card:nth-of-type(5){background:linear-gradient(145deg,#493a2b,#24213b 88%)!important;border-color:#796044!important}
 body.theme-neon #statsPage .job-summary-card:nth-of-type(6){background:linear-gradient(145deg,#34412b,#24213b 88%)!important;border-color:#5c7145!important}
 </style>
+
+
+/* Thao tác kéo thả và chạm hai lần trong lịch dự kiến */
+#planningPage .plan-cell-shift{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#planningPage .plan-cell-shift.is-dragging{opacity:.48;outline:2px dashed #8b70d2;transform:scale(.97)}
+#planningPage .plan-cell.drop-target{outline:2px dashed #8b70d2!important;background:#eee7ff!important}
+#planningPage .plan-quick-delete{display:none;position:absolute;z-index:4;right:2px;top:2px;padding:4px 6px;border-radius:7px;background:#c65c70;color:#fff!important;font-size:9px;font-weight:850;box-shadow:0 2px 8px #71304744}
+#planningPage .plan-cell-shift.show-delete .plan-quick-delete{display:block}
+body.theme-neon #planningPage .plan-cell.drop-target{background:#e8ddff!important;outline-color:#8054d6!important}
