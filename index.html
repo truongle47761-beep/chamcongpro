@@ -2547,7 +2547,11 @@ function renderStats(){
   if(!groups[key])groups[key]={company:s.company,position:s.position||'Chưa phân vị trí',count:0,minutes:0,completedMinutes:0,uncompletedMinutes:0,passedMinutes:0,receivedMinutes:0,exchangedMinutes:0,base:0,extra:0};
   let g=groups[key],h=dur(s)/60,meta=readShiftMeta(s.notes),type=meta.type||'normal',passed=type==='pass';
   g.count++;g.minutes+=dur(s);
-  if(type==='pass')g.passedMinutes+=dur(s);\n  else if(type==='receive')g.receivedMinutes+=dur(s);\n  else if(type==='exchange')g.exchangedMinutes+=dur(s);\n  else if(s.completed)g.completedMinutes+=dur(s);\n  else g.uncompletedMinutes+=dur(s);
+  if(type==='pass')g.passedMinutes+=dur(s);
+  else if(type==='receive')g.receivedMinutes+=dur(s);
+  else if(type==='exchange')g.exchangedMinutes+=dur(s);
+  else if(s.completed)g.completedMinutes+=dur(s);
+  else g.uncompletedMinutes+=dur(s);
   g.base+=passed?0:h*Number(s.hourly_wage||0);
   g.extra+=passed?0:Number(s.extra_pay||0);
  });
